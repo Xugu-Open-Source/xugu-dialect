@@ -1,4 +1,4 @@
-package xugu.dialect;
+package com.xugu.dialect;
 
 import org.hibernate.dialect.Dialect;
 import java.sql.Types;
