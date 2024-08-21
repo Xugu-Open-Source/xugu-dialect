@@ -22,7 +22,6 @@ public class XuguDialect extends Dialect {
 
     public XuguDialect() {
         super();
-
         registerColumnType( Types.BIT, "bit" );
         registerColumnType( Types.BIGINT, "bigint" );
         registerColumnType( Types.SMALLINT, "smallint" );
@@ -47,11 +46,6 @@ public class XuguDialect extends Dialect {
         registerColumnType( Types.CLOB, "longtext" );
 //		registerColumnType( Types.CLOB, 16777215, "mediumtext" );
 //		registerColumnType( Types.CLOB, 65535, "text" );
-        registerColumnType( Types.VARCHAR, "longtext" );
-//		registerColumnType( Types.VARCHAR, 16777215, "mediumtext" );
-        registerColumnType( Types.VARCHAR, 65535, "varchar($l)" );
-        registerColumnType( Types.LONGVARCHAR, "longtext" );
-
         registerVarcharTypes();
 
         registerFunction("ascii", new StandardSQLFunction("ascii", Hibernate.INTEGER) );
