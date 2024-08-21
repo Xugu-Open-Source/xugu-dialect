@@ -26,12 +26,7 @@
             <version>${hibernate.version}</version>
         </dependency>
 
-        <!-- https://mvnrepository.com/artifact/com.xugudb/xugu-jdbc -->
-        <dependency>
-            <groupId>com.xugudb</groupId>
-            <artifactId>xugu-jdbc</artifactId>
-            <version>${xugu-jdbc.version}</version>
-        </dependency>
+
 
 
     </dependencies>
