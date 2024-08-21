@@ -13,7 +13,6 @@
         <maven.compiler.target>8</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <hibernate.version>3.6.0.Beta3</hibernate.version>
-        <xugu-jdbc.version>12.1.11</xugu-jdbc.version>
     </properties>
 
 
@@ -26,12 +25,7 @@
             <version>${hibernate.version}</version>
         </dependency>
 
-        <!-- https://mvnrepository.com/artifact/com.xugudb/xugu-jdbc -->
-        <dependency>
-            <groupId>com.xugudb</groupId>
-            <artifactId>xugu-jdbc</artifactId>
-            <version>${xugu-jdbc.version}</version>
-        </dependency>
+
 
 
     </dependencies>
