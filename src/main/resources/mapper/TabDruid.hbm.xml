@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<!DOCTYPE hibernate-mapping PUBLIC "-//Hibernate/Hibernate Mapping DTD 3.0//EN"
+"http://www.hibernate.org/dtd/hibernate-mapping-3.0.dtd">
+<hibernate-mapping>
+    <class name="com.xugu.entity.TabDruid" table="TAB_DRUID">
+        <!-- 要求：1.数据库端设置id为integer identity 2.generator class类型设置为identity -->
+        <id name="id" type="integer">
+            <column name="ID"  scale="0"/>
+            <generator class="identity"/>
+        </id>
+        <property name="col1" type="java.lang.String">
+            <column name="COL1" />
+        </property>
+
+        <property name="col2" type="java.lang.String">
+            <column name="COL2" />
+        </property>
+    </class>
+</hibernate-mapping>
