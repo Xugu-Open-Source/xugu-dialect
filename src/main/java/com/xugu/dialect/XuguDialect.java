@@ -10,7 +10,7 @@ import org.hibernate.Hibernate;
 
 
 import org.hibernate.cfg.Environment;
-import org.hibernate.util.StringHelper;
+import org.hibernate.internal.util.StringHelper;
 
 
 import java.sql.CallableStatement;
