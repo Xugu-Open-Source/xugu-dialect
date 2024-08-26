@@ -217,7 +217,10 @@ public class XuguDialect extends Dialect {
     }
 
     public String getLimitString(String sql, boolean hasOffset) {
-        return (new StringBuffer(sql.length() + 20)).append(sql).append(hasOffset ? " limit ?, ?" : " limit ?").toString();
+        return new StringBuffer( sql.length() + 20 )
+                .append( sql )
+                .append( hasOffset ? " limit ?, ?" : " limit ?" )
+                .toString();
     }
 
     public char closeQuote() {
