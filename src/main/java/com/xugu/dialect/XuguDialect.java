@@ -1,5 +1,6 @@
 package com.xugu.dialect;
 
+import org.hibernate.JDBCException;
 import org.hibernate.dialect.Dialect;
 import java.sql.Types;
 
@@ -10,6 +11,10 @@ import org.hibernate.Hibernate;
 
 
 import org.hibernate.cfg.Environment;
+import org.hibernate.exception.LockAcquisitionException;
+import org.hibernate.exception.LockTimeoutException;
+import org.hibernate.exception.spi.SQLExceptionConversionDelegate;
+import org.hibernate.internal.util.JdbcExceptionHelper;
 import org.hibernate.internal.util.StringHelper;
 import org.hibernate.type.StandardBasicTypes;
 
@@ -38,6 +43,7 @@ public class XuguDialect extends Dialect {
         registerColumnType( Types.VARBINARY, 16777215, "mediumblob" );
         registerColumnType( Types.VARBINARY, 65535, "blob" );
         registerColumnType( Types.VARBINARY, 255, "tinyblob" );
+        registerColumnType( Types.BINARY, "binary($l)" );
         registerColumnType( Types.LONGVARBINARY, "longblob" );
         registerColumnType( Types.LONGVARBINARY, 16777215, "mediumblob" );
         registerColumnType( Types.NUMERIC, "decimal($p,$s)" );
@@ -191,7 +197,7 @@ public class XuguDialect extends Dialect {
             String[] primaryKey, boolean referencesPrimaryKey
     ) {
         String cols = StringHelper.join(", ", foreignKey);
-        return new StringBuffer(30)
+        return new StringBuilder(30)
                 .append(" add index ")
                 .append(constraintName)
                 .append(" (")
@@ -217,10 +223,7 @@ public class XuguDialect extends Dialect {
     }
 
     public String getLimitString(String sql, boolean hasOffset) {
-        return new StringBuffer( sql.length() + 20 )
-                .append( sql )
-                .append( hasOffset ? " limit ?, ?" : " limit ?" )
-                .toString();
+        return sql + (hasOffset ? " limit ?, ?" : " limit ?");
     }
 
     public char closeQuote() {
@@ -270,19 +273,18 @@ public class XuguDialect extends Dialect {
     }
 
     public String getCastTypeName(int code) {
-        if ( code==Types.INTEGER ) {
-            return "signed";
-        }
-        else if ( code==Types.VARCHAR ) {
-            return "char";
-        }
-        else if ( code==Types.VARBINARY ) {
-            return "binary";
-        }
-        else {
-            return super.getCastTypeName( code );
+        switch ( code ){
+            case Types.INTEGER:
+                return "signed";
+            case Types.VARCHAR:
+                return "char";
+            case Types.VARBINARY:
+                return "binary";
+            default:
+                return super.getCastTypeName( code );
         }
     }
+
 
     public boolean supportsCurrentTimestampSelection() {
         return true;
@@ -339,12 +341,40 @@ public class XuguDialect extends Dialect {
     }
 
     public boolean supportsLobValueChangePropogation() {
-        // note: at least my local MySQL 5.1 install shows this not working...
         return false;
     }
 
     public boolean supportsSubqueryOnMutatingTable() {
         return false;
+    }
+
+    @Override
+    public boolean supportsLockTimeouts() {
+        // yes, we do handle "lock timeout" conditions in the exception conversion delegate,
+        // but that's a hardcoded lock timeout period across the whole entire MySQL database.
+        // MySQL does not support specifying lock timeouts as part of the SQL statement, which is really
+        // what this meta method is asking.
+        return false;
+    }
+
+    @Override
+    public SQLExceptionConversionDelegate buildSQLExceptionConversionDelegate() {
+        return new SQLExceptionConversionDelegate() {
+            @Override
+            public JDBCException convert(SQLException sqlException, String message, String sql) {
+                final String sqlState = JdbcExceptionHelper.extractSqlState( sqlException );
+
+                if ( "41000".equals( sqlState ) ) {
+                    return new LockTimeoutException( message, sqlException, sql );
+                }
+
+                if ( "40001".equals( sqlState ) ) {
+                    return new LockAcquisitionException( message, sqlException, sql );
+                }
+
+                return null;
+            }
+        };
     }
 
 
