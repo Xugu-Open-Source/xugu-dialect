@@ -38,6 +38,7 @@ public class XuguDialect extends Dialect {
         registerColumnType( Types.VARBINARY, 16777215, "mediumblob" );
         registerColumnType( Types.VARBINARY, 65535, "blob" );
         registerColumnType( Types.VARBINARY, 255, "tinyblob" );
+        registerColumnType( Types.BINARY, "binary($l)" );
         registerColumnType( Types.LONGVARBINARY, "longblob" );
         registerColumnType( Types.LONGVARBINARY, 16777215, "mediumblob" );
         registerColumnType( Types.NUMERIC, "decimal($p,$s)" );
@@ -191,7 +192,7 @@ public class XuguDialect extends Dialect {
             String[] primaryKey, boolean referencesPrimaryKey
     ) {
         String cols = StringHelper.join(", ", foreignKey);
-        return new StringBuffer(30)
+        return new StringBuilder(30)
                 .append(" add index ")
                 .append(constraintName)
                 .append(" (")
