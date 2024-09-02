@@ -37,6 +37,7 @@ public class XuguDialect extends Dialect {
         registerColumnType( Types.CHAR, "char(1)" );
         registerColumnType( Types.FLOAT, "float" );
         registerColumnType( Types.DOUBLE, "double precision" );
+        registerColumnType( Types.BOOLEAN, "bit" );
         registerColumnType( Types.DATE, "date" );
         registerColumnType( Types.TIME, "time" );
         registerColumnType( Types.TIMESTAMP, "datetime" );
@@ -275,9 +276,15 @@ public class XuguDialect extends Dialect {
     }
     @Override
     public String getCastTypeName(int code) {
-        switch ( code ){
+        switch ( code ) {
             case Types.INTEGER:
+            case Types.BIGINT:
+            case Types.SMALLINT:
                 return "signed";
+            case Types.FLOAT:
+            case Types.NUMERIC:
+            case Types.REAL:
+                return "decimal";
             case Types.VARCHAR:
                 return "char";
             case Types.VARBINARY:
