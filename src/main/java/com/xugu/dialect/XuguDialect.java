@@ -197,24 +197,17 @@ public class XuguDialect extends Dialect {
             String constraintName,
             String[] foreignKey,
             String referencedTable,
-            String[] primaryKey, boolean referencesPrimaryKey
-    ) {
-        String cols = StringHelper.join(", ", foreignKey);
-        return new StringBuilder(30)
-                .append(" add index ")
-                .append(constraintName)
-                .append(" (")
-                .append(cols)
-                .append("), add constraint ")
-                .append(constraintName)
-                .append(" foreign key (")
-                .append(cols)
-                .append(") references ")
-                .append(referencedTable)
-                .append(" (")
-                .append( StringHelper.join(", ", primaryKey) )
-                .append(')')
-                .toString();
+            String[] primaryKey,
+            boolean referencesPrimaryKey) {
+        final String cols = StringHelper.join( ", ", foreignKey );
+        final String referencedCols = StringHelper.join( ", ", primaryKey );
+        return String.format(
+                " add constraint %s foreign key (%s) references %s (%s)",
+                constraintName,
+                cols,
+                referencedTable,
+                referencedCols
+        );
     }
     @Override
     public boolean supportsLimit() {
