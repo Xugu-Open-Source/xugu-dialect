@@ -171,27 +171,27 @@ public class XuguDialect extends Dialect {
         registerColumnType( Types.VARCHAR, 255, "varchar($l)" );
         registerColumnType( Types.LONGVARCHAR, "longtext" );
     }
-
+    @Override
     public String getAddColumnString() {
         return "add column";
     }
-
+    @Override
     public boolean qualifyIndexName() {
         return false;
     }
-
+    @Override
     public boolean supportsIdentityColumns() {
         return true;
     }
-
+    @Override
     public String getIdentitySelectString() {
         return "select last_insert_id()";
     }
-
+    @Override
     public String getIdentityColumnString() {
         return "not null auto_increment"; //starts with 1, implicitly
     }
-
+    @Override
     public String getAddForeignKeyConstraintString(
             String constraintName,
             String[] foreignKey,
@@ -215,65 +215,65 @@ public class XuguDialect extends Dialect {
                 .append(')')
                 .toString();
     }
-
+    @Override
     public boolean supportsLimit() {
         return true;
     }
-
+    @Override
     public String getDropForeignKeyString() {
         return " drop foreign key ";
     }
-
+    @Override
     public String getLimitString(String sql, boolean hasOffset) {
         return sql + (hasOffset ? " limit ?, ?" : " limit ?");
     }
-
+    @Override
     public char closeQuote() {
         return '`';
     }
-
+    @Override
     public char openQuote() {
         return '`';
     }
-
+    @Override
     public boolean supportsIfExistsBeforeTableName() {
         return true;
     }
-
+    @Override
     public String getSelectGUIDString() {
         return "select uuid()";
     }
-
+    @Override
     public boolean supportsCascadeDelete() {
         return false;
     }
-
+    @Override
     public String getTableComment(String comment) {
         return " comment='" + comment + "'";
     }
-
+    @Override
     public String getColumnComment(String comment) {
         return " comment '" + comment + "'";
     }
-
+    @Override
     public boolean supportsTemporaryTables() {
         return true;
     }
-
+    @Override
     public String getCreateTemporaryTableString() {
         return "create temporary table if not exists";
     }
-
+    @Override
     public String getDropTemporaryTableString() {
         return "drop temporary table";
     }
-
+    @Override
     public Boolean performTemporaryTableDDLInIsolation() {
         // because we [drop *temporary* table...] we do not
         // have to doAfterTransactionCompletion these in isolation.
         return Boolean.FALSE;
     }
-
+    @Override
     public String getCastTypeName(int code) {
         switch ( code ){
             case Types.INTEGER:
@@ -287,23 +287,23 @@ public class XuguDialect extends Dialect {
         }
     }
 
-
+    @Override
     public boolean supportsCurrentTimestampSelection() {
         return true;
     }
-
+    @Override
     public boolean isCurrentTimestampSelectStringCallable() {
         return false;
     }
-
+    @Override
     public String getCurrentTimestampSelectString() {
         return "select now()";
     }
-
+    @Override
     public int registerResultSetOutParameter(CallableStatement statement, int col) throws SQLException {
         return col;
     }
-
+    @Override
     public ResultSet getResultSet(CallableStatement ps) throws SQLException {
         boolean isResultSet = ps.execute();
         while (!isResultSet && ps.getUpdateCount() != -1) {
@@ -336,34 +336,34 @@ public class XuguDialect extends Dialect {
 
 
     // locking support
-
+    @Override
     public String getForUpdateString() {
         return " for update";
     }
-
+    @Override
     public String getWriteLockString(int timeout) {
         return " for update";
     }
-
+    @Override
     public String getReadLockString(int timeout) {
         return " lock in share mode";
     }
 
 
     // Overridden informational metadata ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
+    @Override
     public boolean supportsEmptyInList() {
         return false;
     }
-
+    @Override
     public boolean areStringComparisonsCaseInsensitive() {
         return true;
     }
-
+    @Override
     public boolean supportsLobValueChangePropogation() {
         return false;
     }
-
+    @Override
     public boolean supportsSubqueryOnMutatingTable() {
         return false;
     }
