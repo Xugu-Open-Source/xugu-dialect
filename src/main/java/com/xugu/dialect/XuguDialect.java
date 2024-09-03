@@ -189,8 +189,9 @@ public class XuguDialect extends Dialect {
         return "select last_insert_id()";
     }
     @Override
-    public String getIdentityColumnString() {
-        return "not null auto_increment"; //starts with 1, implicitly
+    public String getIdentityColumnString()
+    {
+        return "identity(1,1)";
     }
     @Override
     public String getAddForeignKeyConstraintString(
@@ -215,7 +216,7 @@ public class XuguDialect extends Dialect {
     }
     @Override
     public String getDropForeignKeyString() {
-        return " drop foreign key ";
+        return " drop constraint ";
     }
     @Override
     public String getLimitString(String sql, boolean hasOffset) {
@@ -243,7 +244,7 @@ public class XuguDialect extends Dialect {
     }
     @Override
     public String getTableComment(String comment) {
-        return " comment='" + comment + "'";
+        return " comment '" + comment + "'";
     }
     @Override
     public String getColumnComment(String comment) {
@@ -259,7 +260,7 @@ public class XuguDialect extends Dialect {
     }
     @Override
     public String getDropTemporaryTableString() {
-        return "drop temporary table";
+        return "drop  table";
     }
     @Override
     public Boolean performTemporaryTableDDLInIsolation() {
@@ -270,10 +271,6 @@ public class XuguDialect extends Dialect {
     @Override
     public String getCastTypeName(int code) {
         switch ( code ) {
-            case Types.INTEGER:
-            case Types.BIGINT:
-            case Types.SMALLINT:
-                return "signed";
             case Types.FLOAT:
             case Types.NUMERIC:
             case Types.REAL:
@@ -341,14 +338,25 @@ public class XuguDialect extends Dialect {
         return " for update";
     }
     @Override
-    public String getWriteLockString(int timeout) {
-        return " for update";
-    }
-    @Override
-    public String getReadLockString(int timeout) {
-        return " lock in share mode";
+    public String getWriteLockString(int timeout)
+    {
+        if(timeout == 0) {
+            return " for update nowait";
+        }
+        if(timeout > 0){
+            float seconds = (float)timeout / 1000F;
+            timeout = Math.round(seconds);
+            return (new StringBuilder()).append(" for update wait ").append(timeout).toString();
+        } else{
+            return " for update";
+        }
     }
 
+    @Override
+    public String getReadLockString(int timeout)
+    {
+        return getWriteLockString(timeout);
+    }
 
     // Overridden informational metadata ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     @Override
@@ -399,7 +407,7 @@ public class XuguDialect extends Dialect {
 
     @Override
     public String getNotExpression( String expression ) {
-        return "not (" + expression + ")";
+        return "CASE WHEN (" + expression + ")THEN FALSE ELSE TRUE END";
     }
 
 
