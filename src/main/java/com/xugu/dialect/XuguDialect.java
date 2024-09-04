@@ -1,5 +1,6 @@
 package com.xugu.dialect;
 
+import antlr.StringUtils;
 import org.hibernate.JDBCException;
 import org.hibernate.NullPrecedence;
 import org.hibernate.dialect.Dialect;
@@ -327,7 +328,10 @@ public class XuguDialect extends Dialect {
             orderByElement.append( " end, " );
         }
         // Nulls precedence has already been handled so passing NONE value.
-        orderByElement.append( super.renderOrderByElement( expression, ","+collation, order, NullPrecedence.NONE ) );
+        if (collation != null){
+            collation = ","+ collation;
+        }
+        orderByElement.append( super.renderOrderByElement( expression, collation, order, NullPrecedence.NONE ) );
         return orderByElement.toString();
     }
 
