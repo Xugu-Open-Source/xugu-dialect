@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE hibernate-configuration PUBLIC "-//Hibernate/Hibernate Configuration DTD 3.0//EN"
+                                         "http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd">
+<hibernate-configuration>
+	<session-factory>
+        <!-- 加载数据库 -->
+		<property name="hibernate.connection.driver_class">com.xugu.cloudjdbc.Driver</property>
+		<property name="hibernate.connection.url">jdbc:xugu://127.0.0.1:5138/SYSTEM</property>
+		<property name="hibernate.connection.password">SYSDBA</property>
+		<property name="hibernate.connection.username">SYSDBA</property>
+		<property name="hibernate.dialect">com.xugu.dialect.XuguDialect</property>
+		<property name="hibernate.show_sql">true</property>
+<!--		 <property name="hibernate.format_sql">true</property>-->
+<!--		 <property name="hibernate.hbm2ddl.auto">update</property>-->
+		<!-- <property name="hibernate.cache.use_second_level_cache">true</property>
+		<property name="hibernate.cache.provider_class">org.hibernate.cache.EhCacheProvider</property> -->
+		<!-- 开启使用查询缓存 -->
+		<!-- <property name="cache.use_query_cache">true</property> -->
+		<!-- 数据库连接池的使用 -->
+		<!-- 选择使用C3P0连接池 -->
+		<property name="hibernate.connection.provider_class">org.hibernate.c3p0.internal.C3P0ConnectionProvider</property>
+<!--		<property name="hibernate.connection.provider_class">org.hibernate.connection.DriverManagerConnectionProvider</property>-->
+		<!-- 连接池中最小连接数 -->
+		<property name="hibernate.c3p0.min_size">5</property>
+		<!-- 连接池中最大连接数 -->
+		<property name="hibernate.c3p0.max_size">100</property>
+		<!-- 设定数据库连接超时时间，以秒为单位。如果连接池中某个数据库连接处于空闲状态且超过timeout秒时，就会从连接池中移除-->
+		<property name="hibernate.c3p0.timeout">120</property>
+		<!-- 设置数据库 -->
+		<property name="hibernate.c3p0.idle_test_period">3000</property>
+		<mapping resource="mapper/User.hbm.xml" />
+		<mapping resource="mapper/Identity.hbm.xml" />
+		<mapping resource = "mapper/TabDruid.hbm.xml"/>
+		<mapping resource="mapper/Employee.hbm.xml" />
+		<mapping resource="mapper/Dept.hbm.xml" />
+		<mapping resource="mapper/Customer.hbm.xml" />
+		<mapping resource="mapper/LinkMan.hbm.xml" />
+		<mapping resource="mapper/Role.hbm.xml"/>
+		<mapping resource="mapper/User1.hbm.xml"/>
+	</session-factory>
+</hibernate-configuration>

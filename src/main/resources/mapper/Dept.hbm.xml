@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<!DOCTYPE hibernate-mapping PUBLIC
+        "-//Hibernate/Hibernate Mapping DTD 3.0//EN"
+        "http://www.hibernate.org/dtd/hibernate-mapping-3.0.dtd">
+
+<hibernate-mapping package="com.xugu.entity">
+    <class name="Dept" table="t_dept">
+        <id name="deptId" type="java.lang.Integer">
+            <column name="deptId" scale="0"/>
+            <generator class="identity" />
+        </id>
+        <property name="deptName" type="java.lang.String" column="deptName"></property>
+
+        <set name="emps"   inverse="true"  cascade="save-update,delete" >
+            <key column="employeeDepyId" ></key>
+            <one-to-many class="Employee"></one-to-many>
+        </set>
+    </class>
+</hibernate-mapping>
