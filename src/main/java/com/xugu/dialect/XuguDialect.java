@@ -3,6 +3,7 @@ package com.xugu.dialect;
 import antlr.StringUtils;
 import org.hibernate.JDBCException;
 import org.hibernate.NullPrecedence;
+import org.hibernate.boot.TempTableDdlTransactionHandling;
 import org.hibernate.dialect.Dialect;
 import java.sql.Types;
 
@@ -20,6 +21,10 @@ import org.hibernate.engine.spi.RowSelection;
 import org.hibernate.exception.LockAcquisitionException;
 import org.hibernate.exception.LockTimeoutException;
 import org.hibernate.exception.spi.SQLExceptionConversionDelegate;
+import org.hibernate.hql.spi.id.IdTableSupportStandardImpl;
+import org.hibernate.hql.spi.id.MultiTableBulkIdStrategy;
+import org.hibernate.hql.spi.id.local.AfterUseAction;
+import org.hibernate.hql.spi.id.local.LocalTemporaryTableBulkIdStrategy;
 import org.hibernate.internal.util.JdbcExceptionHelper;
 import org.hibernate.internal.util.StringHelper;
 import org.hibernate.type.StandardBasicTypes;
@@ -255,7 +260,7 @@ public class XuguDialect extends Dialect {
     public String getColumnComment(String comment) {
         return " comment '" + comment + "'";
     }
-    @Override
+/*    @Override
     public boolean supportsTemporaryTables() {
         return true;
     }
@@ -272,7 +277,28 @@ public class XuguDialect extends Dialect {
         // because we [drop *temporary* table...] we do not
         // have to doAfterTransactionCompletion these in isolation.
         return Boolean.FALSE;
+    }*/
+
+
+    @Override
+    public MultiTableBulkIdStrategy getDefaultMultiTableBulkIdStrategy() {
+        return new LocalTemporaryTableBulkIdStrategy(
+                new IdTableSupportStandardImpl() {
+                    @Override
+                    public String getCreateIdTableCommand() {
+                        return "create temporary table if not exists";
+                    }
+
+                    @Override
+                    public String getDropIdTableCommand() {
+                        return "drop  table";
+                    }
+                },
+                AfterUseAction.DROP,
+                TempTableDdlTransactionHandling.NONE
+        );
     }
+
     @Override
     public String getCastTypeName(int code) {
         switch ( code ) {
