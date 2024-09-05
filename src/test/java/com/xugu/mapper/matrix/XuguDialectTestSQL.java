@@ -33,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class XuguDialectTestSQL {
 
     // 数据库连接信息
-    private static final String URL = "jdbc:xugu://localhost:5138/test2";
+    private static final String URL = "jdbc:xugu://localhost:5138/SYSTEM";
     private static final String USER = "SYSDBA";
     private static final String PASSWORD = "SYSDBA";
 
@@ -258,7 +258,7 @@ public class XuguDialectTestSQL {
 
     @Test
     public void testGetCastTypeName() throws SQLException {
-        String sql = "SELECT CAST(1 AS " + dialect.getCastTypeName(java.sql.Types.INTEGER) + ")";
+        String sql = "SELECT CAST(1 AS " + dialect.getCastTypeName(java.sql.Types.NUMERIC) + ")";
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             ResultSet rs = stmt.executeQuery();
             assertTrue(rs.next());
@@ -386,6 +386,35 @@ public class XuguDialectTestSQL {
         }
 
     }
+    // 参照Or 10 语法
+/*
+
+    @Test
+    public void testGetCreateCatalogCommand() throws Exception{
+        String sql1 = String.join(" ", dialect.getCreateCatalogCommand("myDatabase"));
+        try (PreparedStatement preparedStatement = connection.prepareStatement(sql1)){
+            preparedStatement.executeUpdate();
+        }
+
+        try (PreparedStatement stmt = connection.prepareStatement("SELECT COUNT(*) FROM  ALL_DATABASES WHERE  db_name  = 'myDatabase'")) {
+            ResultSet rs = stmt.executeQuery();
+            assertTrue(rs.next() && rs.getInt(1) > 0);
+        }
+        assertEquals("create database myDatabase",sql1);
+    }
+
+    @Test
+    public void getDropCatalogCommand() throws Exception{
+        String sql1 = String.join(" ", dialect.getDropCatalogCommand("myDatabase"));
+        try (PreparedStatement preparedStatement = connection.prepareStatement(sql1)){
+            preparedStatement.executeUpdate();
+        }
+        try (PreparedStatement stmt = connection.prepareStatement("SELECT COUNT(*) FROM  ALL_DATABASES WHERE  db_name  = 'myDatabase'")) {
+            ResultSet rs = stmt.executeQuery();
+            assertTrue(rs.next() && rs.getInt(1) == 0);
+        }
+        assertEquals("drop database myDatabase",sql1);
+    }*/
 
 
 

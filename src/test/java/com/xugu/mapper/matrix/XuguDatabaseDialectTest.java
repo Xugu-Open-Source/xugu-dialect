@@ -3,6 +3,9 @@ package com.xugu.mapper.matrix;
 import com.xugu.dialect.XuguDialect;
 import org.hibernate.NullPrecedence;
 import org.junit.jupiter.api.Test;
+
+import java.util.Arrays;
+
 import static org.junit.jupiter.api.Assertions.*;
 /**
  * @author jowee
@@ -284,4 +287,18 @@ public class XuguDatabaseDialectTest {
         String sql = "select * from my_table where " + dialect.getNotExpression("my_column = 1");
         assertEquals("select * from my_table where CASE WHEN (my_column = 1)THEN FALSE ELSE TRUE END", sql);
     }
+
+
+    // 参照Or 10 语法
+/*    @Test
+    public void testGetCreateCatalogCommand(){
+        String sql1 = String.join(" ", dialect.getCreateCatalogCommand("myDatabase"));
+        assertEquals("create database myDatabase",sql1);
+    }
+
+    @Test
+    public void getDropCatalogCommand(){
+        String sql1 = String.join(" ", dialect.getDropCatalogCommand("myDatabase"));
+        assertEquals("drop database myDatabase",sql1);
+    }*/
 }
