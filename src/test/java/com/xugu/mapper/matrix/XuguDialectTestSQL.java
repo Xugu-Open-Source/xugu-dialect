@@ -2,8 +2,15 @@ package com.xugu.mapper.matrix;
 
 import com.xugu.dialect.XuguDialect;
 import org.hibernate.NullPrecedence;
+import org.hibernate.boot.TempTableDdlTransactionHandling;
 import org.hibernate.dialect.pagination.LimitHandler;
 import org.hibernate.engine.spi.RowSelection;
+import org.hibernate.hql.spi.id.MultiTableBulkIdStrategy;
+import org.hibernate.hql.spi.id.local.AfterUseAction;
+import org.hibernate.hql.spi.id.local.LocalTemporaryTableBulkIdStrategy;
+import org.junit.After;
+import org.junit.AfterClass;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import java.sql.Connection;
@@ -223,15 +230,16 @@ public class XuguDialectTestSQL {
         }*/
     }
 
-    @Test
+    // 5.0.0.Beta2中淘汰
+  /*  @Test
     public void testGetCreateTemporaryTableString() throws SQLException {
         try (PreparedStatement stmt = connection.prepareStatement(dialect.getCreateTemporaryTableString() + " temp_table (id INT)")) {
             stmt.executeUpdate();
         }
-       /* try (PreparedStatement stmt = connection.prepareStatement("SELECT COUNT(*) FROM information_schema.tables WHERE table_name = 'temp_table'")) {
+       *//* try (PreparedStatement stmt = connection.prepareStatement("SELECT COUNT(*) FROM information_schema.tables WHERE table_name = 'temp_table'")) {
             ResultSet rs = stmt.executeQuery();
             assertTrue(rs.next() && rs.getInt(1) > 0);
-        }*/
+        }*//*
     }
 
     @Test
@@ -242,11 +250,11 @@ public class XuguDialectTestSQL {
         try (PreparedStatement stmt = connection.prepareStatement(dialect.getDropTemporaryTableString() + " temp_table")) {
             stmt.executeUpdate();
         }
-       /* try (PreparedStatement stmt = connection.prepareStatement("SELECT COUNT(*) FROM information_schema.tables WHERE table_name = 'temp_table'")) {
+       *//* try (PreparedStatement stmt = connection.prepareStatement("SELECT COUNT(*) FROM information_schema.tables WHERE table_name = 'temp_table'")) {
             ResultSet rs = stmt.executeQuery();
             assertFalse(rs.next() && rs.getInt(1) > 0);
-        }*/
-    }
+        }*//*
+    }*/
 
     @Test
     public void testGetCastTypeName() throws SQLException {
@@ -364,6 +372,24 @@ public class XuguDialectTestSQL {
             assertEquals(20, rowCount);
         }
     }
+
+
+    @Test
+    public void testDefaultMultiTableBulkIdStrategy() throws Exception{
+        LocalTemporaryTableBulkIdStrategy localStrategy = (LocalTemporaryTableBulkIdStrategy)dialect.getDefaultMultiTableBulkIdStrategy();
+        try (PreparedStatement stmt = connection.prepareStatement(localStrategy.getIdTableSupport().getCreateIdTableCommand() + " temp_table (id INT)")) {
+            stmt.executeUpdate();
+        }
+
+        try (PreparedStatement stmt = connection.prepareStatement(localStrategy.getIdTableSupport().getDropIdTableCommand() + " temp_table")) {
+            stmt.executeUpdate();
+        }
+
+    }
+
+
+
+
 
 
 

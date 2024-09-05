@@ -135,7 +135,8 @@ public class XuguDatabaseDialectTest {
         assertEquals("alter table my_table add column my_column varchar(255)  comment 'my_column_comment'", sql);
     }
 
-    @Test
+    // 5.0.0.Beta2中淘汰
+/*    @Test
     public void testSupportsTemporaryTables() {
         if (dialect.supportsTemporaryTables()) {
             String sql = dialect.getCreateTemporaryTableString() + " my_temp_table (id int)";
@@ -164,7 +165,7 @@ public class XuguDatabaseDialectTest {
         } else {
             // 如果不支持临时表DDL隔离，则不进行测试
         }
-    }
+    }*/
 
     @Test
     public void testGetCastTypeName() {
