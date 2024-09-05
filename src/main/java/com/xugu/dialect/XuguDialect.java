@@ -27,6 +27,7 @@ import org.hibernate.hql.spi.id.local.AfterUseAction;
 import org.hibernate.hql.spi.id.local.LocalTemporaryTableBulkIdStrategy;
 import org.hibernate.internal.util.JdbcExceptionHelper;
 import org.hibernate.internal.util.StringHelper;
+import org.hibernate.mapping.Column;
 import org.hibernate.type.StandardBasicTypes;
 
 
@@ -303,9 +304,11 @@ public class XuguDialect extends Dialect {
     public String getCastTypeName(int code) {
         switch ( code ) {
             case Types.FLOAT:
+            case Types.REAL: {
+                return floatingPointNumberCastTarget();
+            }
             case Types.NUMERIC:
-            case Types.REAL:
-                return "decimal";
+                return fixedPointNumberCastTarget();
             case Types.VARCHAR:
                 return "char";
             case Types.VARBINARY:
@@ -313,6 +316,14 @@ public class XuguDialect extends Dialect {
             default:
                 return super.getCastTypeName( code );
         }
+    }
+
+    protected String floatingPointNumberCastTarget() {
+        return fixedPointNumberCastTarget();
+    }
+
+    protected String fixedPointNumberCastTarget() {
+        return "decimal(" + Column.DEFAULT_PRECISION + "," + Column.DEFAULT_SCALE + ")";
     }
 
     @Override
