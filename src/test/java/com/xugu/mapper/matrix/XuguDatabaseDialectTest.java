@@ -35,7 +35,9 @@ public class XuguDatabaseDialectTest {
         }
     }
 
-    @Test
+    // todo 于5.0.12.Final 升级为 5.1.0.Fianl 升级后注释
+
+/*    @Test
     public void testSupportsIdentityColumns() {
         if (dialect.supportsIdentityColumns()) {
             String sql = "create table my_table (id " + dialect.getIdentityColumnString() + ")";
@@ -54,6 +56,27 @@ public class XuguDatabaseDialectTest {
     @Test
     public void testGetIdentityColumnString() {
         String sql = "create table my_table (id " + dialect.getIdentityColumnString() + ")";
+        assertEquals("create table my_table (id identity(1,1))", sql);
+    }*/
+    @Test
+    public void testSupportsIdentityColumns() {
+        if (dialect.getIdentityColumnSupport().supportsIdentityColumns()) {
+            String sql = "create table my_table (id " + dialect.getIdentityColumnSupport().getIdentityColumnString(1) + ")";
+            assertEquals("create table my_table (id identity(1,1))", sql);
+        } else {
+            // 如果不支持自增列，则不进行测试
+        }
+    }
+
+    @Test
+    public void testGetIdentitySelectString() {
+        String sql = "select " + dialect.getIdentityColumnSupport().getIdentitySelectString("","",0);
+        assertEquals("select select last_insert_id()", sql);
+    }
+
+    @Test
+    public void testGetIdentityColumnString() {
+        String sql = "create table my_table (id " + dialect.getIdentityColumnSupport().getIdentityColumnString(1) + ")";
         assertEquals("create table my_table (id identity(1,1))", sql);
     }
 

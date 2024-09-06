@@ -1,23 +1,26 @@
 package com.xugu.mapper.matrix;
 
 import com.xugu.dialect.XuguDialect;
+import com.xugu.utils.Utils;
 import org.hibernate.NullPrecedence;
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
+import org.hibernate.Transaction;
 import org.hibernate.boot.TempTableDdlTransactionHandling;
 import org.hibernate.dialect.pagination.LimitHandler;
+import org.hibernate.engine.jdbc.connections.spi.ConnectionProvider;
 import org.hibernate.engine.spi.RowSelection;
 import org.hibernate.hql.spi.id.MultiTableBulkIdStrategy;
 import org.hibernate.hql.spi.id.local.AfterUseAction;
 import org.hibernate.hql.spi.id.local.LocalTemporaryTableBulkIdStrategy;
 import org.junit.After;
 import org.junit.AfterClass;
+import org.junit.Assert;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -124,7 +127,9 @@ public class XuguDialectTestSQL {
         }
     }
 
-    @Test
+    // todo    // todo 于5.0.12.Final 升级为 5.1.0.Fianl 升级后注释
+
+/*    @Test
     public void testSupportsIdentityColumns() {
         assertTrue(dialect.supportsIdentityColumns());
     }
@@ -144,6 +149,28 @@ public class XuguDialectTestSQL {
     @Test
     public void testGetIdentityColumnString() throws SQLException {
         try (PreparedStatement stmt = connection.prepareStatement("CREATE TABLE identity_test (id INT " + dialect.getIdentityColumnString() + ", name VARCHAR(255))")) {
+            stmt.executeUpdate();
+        }*/
+    @Test
+    public void testSupportsIdentityColumns() {
+        assertTrue(dialect.getIdentityColumnSupport().supportsIdentityColumns());
+    }
+
+    @Test
+    public void testGetIdentitySelectString() throws SQLException {
+        try (PreparedStatement stmt = connection.prepareStatement("INSERT INTO test_table (id, name) VALUES (1, 'test')")) {
+            stmt.executeUpdate();
+        }
+        try (PreparedStatement stmt = connection.prepareStatement(dialect.getIdentityColumnSupport().getIdentitySelectString("","",1))) {
+            ResultSet rs = stmt.executeQuery();
+            assertTrue(rs.next());
+            assertNotNull(rs.getInt(1));
+        }
+    }
+
+    @Test
+    public void testGetIdentityColumnString() throws SQLException {
+        try (PreparedStatement stmt = connection.prepareStatement("CREATE TABLE identity_test (id INT " + dialect.getIdentityColumnSupport().getIdentityColumnString(1) + ", name VARCHAR(255))")) {
             stmt.executeUpdate();
         }
 //        try (PreparedStatement stmt = connection.prepareStatement("SELECT COUNT(*) FROM SYSDBA.all_columns WHERE table_name = 'identity_test' AND extra = 'auto_increment'")) {
@@ -258,13 +285,67 @@ public class XuguDialectTestSQL {
 
     @Test
     public void testGetCastTypeName() throws SQLException {
-        String sql = "SELECT CAST(1 AS " + dialect.getCastTypeName(java.sql.Types.NUMERIC) + ")";
+        String sql = "SELECT CAST(1 AS " + dialect.getCastTypeName(java.sql.Types.BOOLEAN) + ")";
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             ResultSet rs = stmt.executeQuery();
             assertTrue(rs.next());
             assertEquals(1, rs.getInt(1));
         }
     }
+
+    //
+    @Test
+    public void testCreate() throws Exception{
+        String sql = "SELECT * FROM example_table1 WHERE IS_ACTIVE ='1'";
+        PreparedStatement preparedStatement = connection.prepareStatement(sql);
+        ResultSet resultSet = preparedStatement.executeQuery();
+        while (resultSet.next()){
+            int id = resultSet.getInt("id");
+            Boolean is_active = resultSet.getBoolean("is_active");
+            System.out.print("id = " + id);
+            System.out.println("is_active = " + is_active);
+        }
+
+    }
+    private Utils utils = new Utils();
+    @Test
+    public void testCreate1() throws Exception{
+        //获取session
+        Session session = utils.openSession();
+        //手动开启事务
+        Transaction transaction = session.beginTransaction();
+        //获取SessionFactory
+        SessionFactory sessionFactory = utils.getSessionFactory();
+        //从sessionFactory中获取connection
+        Connection connection = sessionFactory.getSessionFactoryOptions().getServiceRegistry().getService(ConnectionProvider.class).getConnection();
+        Statement statement = null;
+        ResultSet rs = null;
+        try{
+            //设置事务自动提交
+            connection.setAutoCommit(true);
+            statement = connection.createStatement();
+            //sql语句
+            String sql = "SELECT * FROM example_table1 WHERE IS_ACTIVE ='1'";
+            ResultSet resultSet = statement.executeQuery(sql);
+            //boolean result = statement.execute(sql);
+            while (resultSet.next()){
+                int id = resultSet.getInt("id");
+                Boolean is_active = resultSet.getBoolean("is_active");
+                System.out.print("id = " + id);
+                System.out.println("is_active = " + is_active);
+            }
+            //Assert.assertEquals(false,result);
+        }catch (SQLException e){
+            System.out.println(e.getMessage());
+            transaction.rollback();
+        }finally {
+            if(statement!=null){
+                statement.close();
+            }
+        }
+    }
+
+
 
     @Test
     public void testGetCurrentTimestampSelectString() throws SQLException {
