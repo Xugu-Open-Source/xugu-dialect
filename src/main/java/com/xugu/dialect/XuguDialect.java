@@ -1,6 +1,7 @@
 package com.xugu.dialect;
 
-import antlr.StringUtils;
+
+import com.xugu.dialect.identity.XuguIdentityColumnSupport;
 import org.hibernate.JDBCException;
 import org.hibernate.NullPrecedence;
 import org.hibernate.boot.TempTableDdlTransactionHandling;
@@ -10,10 +11,10 @@ import java.sql.Types;
 import org.hibernate.dialect.function.NoArgSQLFunction;
 import org.hibernate.dialect.function.StandardSQLFunction;
 
-import org.hibernate.Hibernate;
 
 
 import org.hibernate.cfg.Environment;
+import org.hibernate.dialect.identity.IdentityColumnSupport;
 import org.hibernate.dialect.pagination.AbstractLimitHandler;
 import org.hibernate.dialect.pagination.LimitHandler;
 import org.hibernate.dialect.pagination.LimitHelper;
@@ -191,19 +192,7 @@ public class XuguDialect extends Dialect {
     public boolean qualifyIndexName() {
         return false;
     }
-    @Override
-    public boolean supportsIdentityColumns() {
-        return true;
-    }
-    @Override
-    public String getIdentitySelectString() {
-        return "select last_insert_id()";
-    }
-    @Override
-    public String getIdentityColumnString()
-    {
-        return "identity(1,1)";
-    }
+
     @Override
     public String getAddForeignKeyConstraintString(
             String constraintName,
@@ -475,6 +464,12 @@ public class XuguDialect extends Dialect {
             return true;
         }
     };
+
+    @Override
+    public IdentityColumnSupport getIdentityColumnSupport() {
+        return new XuguIdentityColumnSupport();
+    }
+
 
 
 
