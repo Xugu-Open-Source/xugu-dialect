@@ -303,6 +303,8 @@ public class XuguDialect extends Dialect {
     @Override
     public String getCastTypeName(int code) {
         switch ( code ) {
+            case Types.BOOLEAN:
+                return "char";
             case Types.FLOAT:
             case Types.REAL: {
                 return floatingPointNumberCastTarget();
