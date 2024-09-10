@@ -16,6 +16,7 @@ import org.hibernate.hql.spi.id.local.LocalTemporaryTableBulkIdStrategy;
 import org.junit.After;
 import org.junit.AfterClass;
 import org.junit.Assert;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -40,7 +41,7 @@ public class XuguDialectTestSQL {
     private static final String USER = "SYSDBA";
     private static final String PASSWORD = "SYSDBA";
 
-    private Connection connection;
+    private static Connection connection;
     private XuguDialect dialect = new XuguDialect();
 
 
@@ -498,6 +499,19 @@ public class XuguDialectTestSQL {
     }*/
 
 
+
+    //@Test
+    @AfterAll
+    public static void delTestTable() throws Exception{
+        Thread.sleep(200);
+        String delSql = "DROP TABLE SYSDBA.COMMENT_TEST;\n" +
+                "DROP TABLE  SYSDBA.IDENTITY_TEST;\n" +
+                "DROP TABLE SYSDBA.REF_TABLE;\n" +
+                "DROP TABLE  SYSDBA.TEST_TABLE;";
+        try(PreparedStatement preparedStatement = connection.prepareStatement(delSql);){
+            int i = preparedStatement.executeUpdate();
+        }
+    }
 
 
 
