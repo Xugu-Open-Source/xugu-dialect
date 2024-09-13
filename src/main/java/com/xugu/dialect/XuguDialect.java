@@ -2,6 +2,7 @@ package com.xugu.dialect;
 
 
 import com.xugu.dialect.identity.XuguIdentityColumnSupport;
+import com.xugu.dialect.unique.XuguUniqueDelegate;
 import org.hibernate.JDBCException;
 import org.hibernate.NullPrecedence;
 import org.hibernate.boot.TempTableDdlTransactionHandling;
@@ -18,6 +19,8 @@ import org.hibernate.dialect.identity.IdentityColumnSupport;
 import org.hibernate.dialect.pagination.AbstractLimitHandler;
 import org.hibernate.dialect.pagination.LimitHandler;
 import org.hibernate.dialect.pagination.LimitHelper;
+import org.hibernate.dialect.unique.DefaultUniqueDelegate;
+import org.hibernate.dialect.unique.UniqueDelegate;
 import org.hibernate.engine.spi.RowSelection;
 import org.hibernate.exception.LockAcquisitionException;
 import org.hibernate.exception.LockTimeoutException;
@@ -37,6 +40,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 public class XuguDialect extends Dialect {
+
+    private DefaultUniqueDelegate uniqueDelegate;
 
 
     public XuguDialect() {
@@ -176,6 +181,8 @@ public class XuguDialect extends Dialect {
 
         getDefaultProperties().setProperty(Environment.MAX_FETCH_DEPTH, "2");
         getDefaultProperties().setProperty(Environment.STATEMENT_BATCH_SIZE, DEFAULT_BATCH_SIZE);
+
+        uniqueDelegate = new XuguUniqueDelegate( this );
     }
 
     protected void registerVarcharTypes() {
@@ -469,6 +476,12 @@ public class XuguDialect extends Dialect {
     @Override
     public IdentityColumnSupport getIdentityColumnSupport() {
         return new XuguIdentityColumnSupport();
+    }
+
+
+    @Override
+    public UniqueDelegate getUniqueDelegate() {
+        return uniqueDelegate;
     }
 
 
