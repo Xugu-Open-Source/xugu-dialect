@@ -16,10 +16,7 @@ import org.hibernate.hql.spi.id.local.LocalTemporaryTableBulkIdStrategy;
 import org.junit.After;
 import org.junit.AfterClass;
 import org.junit.Assert;
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.*;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -510,8 +507,9 @@ public class XuguDialectTestSQL {
                 "DROP TABLE  SYSDBA.TEST_TABLE;";
         try(PreparedStatement preparedStatement = connection.prepareStatement(delSql);){
             int i = preparedStatement.executeUpdate();
-        }
-    }
+        }finally {
+            connection.close();
+        }    }
 
 
 
