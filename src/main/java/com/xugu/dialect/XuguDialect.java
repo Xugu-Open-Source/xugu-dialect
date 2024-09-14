@@ -486,5 +486,12 @@ public class XuguDialect extends Dialect {
 
 
 
+    @Override
+    protected String escapeLiteral(String literal) {
+        return super.escapeLiteral( literal ).replace("\\", "\\\\");
+    }
+
+
+
 
 }
