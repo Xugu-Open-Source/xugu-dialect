@@ -47,7 +47,7 @@ public class BatchUpdate {
      * @description hibernate批量更新
      **/
     @Test
-    public void batchSave() {
+    public void batchUpdate() {
 
         //使用sessionFactory对象创建session对象
         Session session =   utils.openSession();
@@ -74,7 +74,7 @@ public class BatchUpdate {
         String hql1 = "from Identity where id = :id_val";
         //开启事务
         session.beginTransaction();
-        Query query1 = session.createQuery(hql1).setParameter("id_val",39981);
+        Query query1 = session.createQuery(hql1).setParameter("id_val",95523);
         //执行语句，获取结果集
         List<Identity> identityList = query1.list();
         for (Identity vo:identityList) {

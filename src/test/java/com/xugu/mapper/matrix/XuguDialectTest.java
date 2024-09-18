@@ -9,7 +9,6 @@ import org.junit.jupiter.api.TestMethodOrder;
 import java.lang.reflect.Method;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.*;
 
 //@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class XuguDialectTest {
