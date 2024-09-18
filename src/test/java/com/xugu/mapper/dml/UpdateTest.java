@@ -24,17 +24,17 @@ import java.util.UUID;
  * @author
  * @version 1.0
  * @date 2020
- * @description å¯¹è¡¨ä¸­æ•°æ®æ›´æ–°
+ * @description ¶Ô±íÖĞÊı¾İ¸üĞÂ
  **/
 public class UpdateTest {
 
     /**
-     * @description æ„å»ºæ—¥å¿—å¯¹è±¡
+     * @description ¹¹½¨ÈÕÖ¾¶ÔÏó
      **/
     Logger log = LoggerFactory.getLogger(UpdateTest.class);
 
     /**
-     * Sessionå·¥å…·ç±»
+     * Session¹¤¾ßÀà
      */
     private static Utils utils;
 
@@ -46,7 +46,7 @@ public class UpdateTest {
 
 
     /**
-     * å¯åŠ¨æ‰€æœ‰æµ‹è¯•
+     * Æô¶¯ËùÓĞ²âÊÔ
      * @throws Exception
      */
     @Test
@@ -56,93 +56,93 @@ public class UpdateTest {
     }
 
     /**
-     * @description æ›´æ–°è¡¨ä¸­æ•°æ®ï¼Œupdate()æ–¹æ³•
+     * @description ¸üĞÂ±íÖĞÊı¾İ£¬update()·½·¨
      **/
     @Test
     public  void UpdateTest() throws SQLException {
 
 
-        //ä½¿ç”¨sessionFactoryå¯¹è±¡åˆ›å»ºsessionå¯¹è±¡
+        //Ê¹ÓÃsessionFactory¶ÔÏó´´½¨session¶ÔÏó
         Session session =  utils.openSession();
-        //æ‰‹åŠ¨å¼€å¯äº‹åŠ¡
+        //ÊÖ¶¯¿ªÆôÊÂÎñ
         Transaction transaction = session.beginTransaction();
         SessionFactory sessionFactory = utils.getSessionFactory();
-        //ä»sessionFactoryä¸­è·å–connection
+        //´ÓsessionFactoryÖĞ»ñÈ¡connection
         Connection connection = sessionFactory.getSessionFactoryOptions().getServiceRegistry().getService(ConnectionProvider.class).getConnection();
         Statement statement = connection.createStatement();
-        //æ¸…ç©ºè¡¨
+        //Çå¿Õ±í
         String sql1 = "truncate usert";
         statement.execute(sql1);
-        User user = new User(UUID.randomUUID().toString(),"æ–°çš„æµ‹è¯•å","rqerer","reqegfrqtgrr",3.0f);
-        //æ’å…¥å¯¹è±¡
+        User user = new User(UUID.randomUUID().toString(),"ĞÂµÄ²âÊÔÃû","rqerer","reqegfrqtgrr",3.0f);
+        //²åÈë¶ÔÏó
         session.save(user);
-        //æŒ‡å®šæ¡ä»¶æŸ¥è¯¢
-        String sql = "select * from usert where name = 'æ–°çš„æµ‹è¯•å'";
+        //Ö¸¶¨Ìõ¼ş²éÑ¯
+        String sql = "select * from usert where name = 'ĞÂµÄ²âÊÔÃû'";
         NativeQuery<User> query = session.createNativeQuery(sql,User.class);
-        //è·å–ç»“æœé›†
+        //»ñÈ¡½á¹û¼¯
         List<User> list = query.getResultList();
         for (User val:list) {
             user = val;
-            log.info("æ›´æ–°å‰çš„æ•°æ®ä¸ºï¼š"+user);
+            log.info("¸üĞÂÇ°µÄÊı¾İÎª£º"+user);
         }
-        //æ›´æ–°æ•°æ®
-        user.setName("æµ‹è¯•å");
+        //¸üĞÂÊı¾İ
+        user.setName("²âÊÔÃû");
         session.update(user);
-        //æäº¤äº‹åŠ¡
+        //Ìá½»ÊÂÎñ
         transaction.commit();
-        log.info("æ›´æ–°åçš„æ•°æ®"+user);
-        //æœŸæœ›å€¼
+        log.info("¸üĞÂºóµÄÊı¾İ"+user);
+        //ÆÚÍûÖµ
         String expected = user.toString();
-        //å®é™…å€¼
+        //Êµ¼ÊÖµ
         String actual = session.load(User.class,user.getId()).toString();
-        //ä½¿ç”¨æ–­è¨€æœºåˆ¶åˆ¤æ–­
+        //Ê¹ÓÃ¶ÏÑÔ»úÖÆÅĞ¶Ï
         Assert.assertEquals(expected,actual);
-        //å…³é—­èµ„æº
+        //¹Ø±Õ×ÊÔ´
         session.close();
 
     }
 
     /**
-     * saveOrUpdateæ–¹æ³•ä¿å­˜å¯¹è±¡
+     * saveOrUpdate·½·¨±£´æ¶ÔÏó
      */
     @Test
     public void  saveOrUpdateTest() throws SQLException {
-        //ä½¿ç”¨sessionFactoryå¯¹è±¡åˆ›å»ºsessionå¯¹è±¡
+        //Ê¹ÓÃsessionFactory¶ÔÏó´´½¨session¶ÔÏó
         Session session =  utils.openSession();
-        //æ‰‹åŠ¨å¼€å¯äº‹åŠ¡
+        //ÊÖ¶¯¿ªÆôÊÂÎñ
         Transaction transaction = session.beginTransaction();
         SessionFactory sessionFactory = utils.getSessionFactory();
-        //ä»sessionFactoryä¸­è·å–connection
+        //´ÓsessionFactoryÖĞ»ñÈ¡connection
         Connection connection = sessionFactory.getSessionFactoryOptions().getServiceRegistry().getService(ConnectionProvider.class).getConnection();
         Statement statement = connection.createStatement();
-        //æ¸…ç©ºè¡¨
+        //Çå¿Õ±í
         String sql1 = "truncate usert";
         statement.execute(sql1);
-        User user = new User(UUID.randomUUID().toString(),"æ–°çš„æµ‹è¯•å","rqerer","reqegfrqtgrr",3.0f);
-        //æ’å…¥å¯¹è±¡
+        User user = new User(UUID.randomUUID().toString(),"ĞÂµÄ²âÊÔÃû","rqerer","reqegfrqtgrr",3.0f);
+        //²åÈë¶ÔÏó
         session.save(user);
-        //æŒ‡å®šæ¡ä»¶æŸ¥è¯¢
-        String sql = "select * from usert where name = 'æ–°çš„æµ‹è¯•å'";
+        //Ö¸¶¨Ìõ¼ş²éÑ¯
+        String sql = "select * from usert where name = 'ĞÂµÄ²âÊÔÃû'";
         NativeQuery<User> query = session.createNativeQuery(sql,User.class);
-        //è·å–ç»“æœé›†
+        //»ñÈ¡½á¹û¼¯
         List<User> list = query.getResultList();
         for (User val:list) {
             user = val;
-            log.info("æ›´æ–°å‰çš„æ•°æ®ä¸ºï¼š"+user);
+            log.info("¸üĞÂÇ°µÄÊı¾İÎª£º"+user);
         }
-        //æ›´æ–°æ•°æ®
-        user.setName("saveOrUpdateæµ‹è¯•");
+        //¸üĞÂÊı¾İ
+        user.setName("saveOrUpdate²âÊÔ");
         session.saveOrUpdate(user);
-        //æäº¤äº‹åŠ¡
+        //Ìá½»ÊÂÎñ
         transaction.commit();
-        log.info("æ›´æ–°åçš„æ•°æ®"+user);
-        //æœŸæœ›å€¼
+        log.info("¸üĞÂºóµÄÊı¾İ"+user);
+        //ÆÚÍûÖµ
         String expected = user.toString();
-        //å®é™…å€¼
+        //Êµ¼ÊÖµ
         String actual = session.load(User.class,user.getId()).toString();
-        //ä½¿ç”¨æ–­è¨€æœºåˆ¶åˆ¤æ–­
+        //Ê¹ÓÃ¶ÏÑÔ»úÖÆÅĞ¶Ï
         Assert.assertEquals(expected,actual);
-        //å…³é—­èµ„æº
+        //¹Ø±Õ×ÊÔ´
         session.close();
     }
 

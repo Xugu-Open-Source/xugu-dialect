@@ -23,18 +23,18 @@ import java.util.UUID;
  * @author
  * @version 1.0
  * @date 2020
- * @description åˆ é™¤è¡¨æ•°æ®
+ * @description É¾³ı±íÊı¾İ
  **/
 public class DeleteTest {
 
     /**
-     * @description æ„å»ºæ—¥å¿—å¯¹è±¡
+     * @description ¹¹½¨ÈÕÖ¾¶ÔÏó
      **/
     Logger log = LoggerFactory.getLogger(DeleteTest.class);
 
 
     /**
-     * Sessionå·¥å…·ç±»
+     * Session¹¤¾ßÀà
      */
     private static Utils utils;
 
@@ -45,7 +45,7 @@ public class DeleteTest {
     }
 
     /**
-     * å¯åŠ¨æ‰€æœ‰æµ‹è¯•
+     * Æô¶¯ËùÓĞ²âÊÔ
      * @throws Exception
      */
     @Test
@@ -55,73 +55,73 @@ public class DeleteTest {
     }
 
     /**
-     * @description åˆ é™¤æ•°æ®ï¼Œsqlæ–¹å¼
+     * @description É¾³ıÊı¾İ£¬sql·½Ê½
      **/
     @Test
     public void DeleteTest(){
 
         Session session =   utils.openSession();
-        //æ‰‹åŠ¨å¼€å¯äº‹åŠ¡
+        //ÊÖ¶¯¿ªÆôÊÂÎñ
         Transaction transaction = session.beginTransaction();
-        String name = "æµ‹è¯•å1";
-        //æ„å»ºå®ä½“å¯¹è±¡
+        String name = "²âÊÔÃû1";
+        //¹¹½¨ÊµÌå¶ÔÏó
         Identity identity = new Identity(name);
-        //æ’å…¥æ•°æ®
+        //²åÈëÊı¾İ
         session.save(identity);
-        //hqlè¯­å¥åˆ é™¤æ•°æ®
+        //hqlÓï¾äÉ¾³ıÊı¾İ
         String  hql = "delete User where NAME = :oldName";
         int deleteEntities = session.createQuery(hql)
                 .setString("oldName",name)
                 .executeUpdate();
-        //æäº¤äº‹åŠ¡
+        //Ìá½»ÊÂÎñ
         transaction.commit();
-        //æœŸæœ›å€¼
+        //ÆÚÍûÖµ
         int expected = 0;
-        //å®é™…å€¼
+        //Êµ¼ÊÖµ
         int actual = deleteEntities;
-        //ä½¿ç”¨æ–­è¨€æœºåˆ¶åˆ¤æ–­
+        //Ê¹ÓÃ¶ÏÑÔ»úÖÆÅĞ¶Ï
         Assert.assertEquals(expected,actual);
-        //å…³é—­èµ„æº
+        //¹Ø±Õ×ÊÔ´
         session.close();
     }
 
     /**
-     * åˆ é™¤æŒ‡å®šæŒä¹…åŒ–å®ä¾‹ï¼Œdelete æ–¹å¼
+     * É¾³ıÖ¸¶¨³Ö¾Ã»¯ÊµÀı£¬delete ·½Ê½
      */
     @Test
     public void deleteTest1(){
-        //è·å–session
+        //»ñÈ¡session
         Session session = utils.openSession();
-        //æ‰‹åŠ¨å¼€å¯äº‹åŠ¡
+        //ÊÖ¶¯¿ªÆôÊÂÎñ
         Transaction transaction = session.beginTransaction();
-        //å®ä¾‹åŒ–å¯¹è±¡
-        Identity identity = new Identity("æµ‹è¯•åˆ é™¤æŒ‡å®šå®ä¾‹");
-        //æ’å…¥æ•°æ®
+        //ÊµÀı»¯¶ÔÏó
+        Identity identity = new Identity("²âÊÔÉ¾³ıÖ¸¶¨ÊµÀı");
+        //²åÈëÊı¾İ
         session.save(identity);
-        //æäº¤äº‹åŠ¡
+        //Ìá½»ÊÂÎñ
         transaction.commit();
-        //æŸ¥è¯¢æ•°æ®
+        //²éÑ¯Êı¾İ
         String hql = "from Identity where name = :name_val";
         Query query = session.createQuery(hql);
-        query.setParameter("name_val",  "æµ‹è¯•åˆ é™¤æŒ‡å®šå®ä¾‹");
-        //æ‰§è¡Œè¯­å¥ï¼Œè·å–ç»“æœé›†
+        query.setParameter("name_val",  "²âÊÔÉ¾³ıÖ¸¶¨ÊµÀı");
+        //Ö´ĞĞÓï¾ä£¬»ñÈ¡½á¹û¼¯
         List<Identity> list = query.list();
         for (Identity val:list) {
-            log.info("æŸ¥è¯¢å¾—åˆ°çš„æ•°æ®ä¸ºï¼š"+val);
+            log.info("²éÑ¯µÃµ½µÄÊı¾İÎª£º"+val);
         }
-        //å¼€å¯äº‹åŠ¡ï¼Œåˆ é™¤æ•°æ®
+        //¿ªÆôÊÂÎñ£¬É¾³ıÊı¾İ
         Transaction transaction1 = session.beginTransaction();
         session.delete(identity);
         transaction1.commit();
-        //æŸ¥è¯¢
+        //²éÑ¯
         String hql1 = "from Identity where name = :name_val";
         Query query1 = session.createQuery(hql1);
-        query1.setParameter("name_val", "æµ‹è¯•åˆ é™¤æŒ‡å®šå®ä¾‹" );
-        //æ‰§è¡Œè¯­å¥ï¼Œè·å–ç»“æœé›†
+        query1.setParameter("name_val", "²âÊÔÉ¾³ıÖ¸¶¨ÊµÀı" );
+        //Ö´ĞĞÓï¾ä£¬»ñÈ¡½á¹û¼¯
         List<Identity> list1 = query.list();
-        //æ–­è¨€åˆ¤æ–­æŸ¥è¯¢çš„æ•°æ®
+        //¶ÏÑÔÅĞ¶Ï²éÑ¯µÄÊı¾İ
         Assert.assertEquals(0,list1.size());
-        //å…³é—­èµ„æº
+        //¹Ø±Õ×ÊÔ´
         session.close();
     }
 

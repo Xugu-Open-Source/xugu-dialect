@@ -49,9 +49,9 @@ public class XuguDialectColumnFun {
         assertEquals("decimal($p,$s)", dialect.getTypeName(Types.NUMERIC));
         assertEquals("blob", dialect.getTypeName(Types.LONGVARBINARY));
         assertEquals("clob", dialect.getTypeName(Types.CLOB));
-        assertEquals("longtext", dialect.getTypeName(Types.VARCHAR));
+        assertEquals("clob", dialect.getTypeName(Types.VARCHAR));
        // assertEquals("varchar($l)", dialect.getTypeName(Types.VARCHAR, 255L));
-        assertEquals("longtext", dialect.getTypeName(Types.LONGVARCHAR));
+        assertEquals("clob", dialect.getTypeName(Types.LONGVARCHAR));
     }
 
     @Test
