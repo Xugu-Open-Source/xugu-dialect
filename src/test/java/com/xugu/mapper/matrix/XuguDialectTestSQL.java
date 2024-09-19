@@ -171,10 +171,10 @@ public class XuguDialectTestSQL {
         try (PreparedStatement stmt = connection.prepareStatement("CREATE TABLE identity_test (id INT " + dialect.getIdentityColumnSupport().getIdentityColumnString(1) + ", name VARCHAR(255))")) {
             stmt.executeUpdate();
         }
-//        try (PreparedStatement stmt = connection.prepareStatement("SELECT COUNT(*) FROM SYSDBA.all_columns WHERE table_name = 'identity_test' AND extra = 'auto_increment'")) {
-//            ResultSet rs = stmt.executeQuery();
-//            assertTrue(rs.next() && rs.getInt(1) > 0);
-//        }
+        try (PreparedStatement stmt = connection.prepareStatement("SELECT COUNT(*) FROM SYSDBA.ALL_TABLES WHERE table_name = 'identity_test'")) {
+            ResultSet rs = stmt.executeQuery();
+            assertTrue(rs.next() && rs.getInt(1) > 0);
+        }
     }
 
     @Test
@@ -188,10 +188,10 @@ public class XuguDialectTestSQL {
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.executeUpdate();
         }
-        /*try (PreparedStatement stmt = connection.prepareStatement("SELECT COUNT(*) FROM information_schema.table_constraints WHERE constraint_name = 'fk_name'")) {
+        try (PreparedStatement stmt = connection.prepareStatement("SELECT COUNT(*) FROM ALL_CONSTRAINTS WHERE cons_name = 'fk_name'")) {
             ResultSet rs = stmt.executeQuery();
             assertTrue(rs.next() && rs.getInt(1) > 0);
-        }*/
+        }
     }
 
     @Test
@@ -225,10 +225,10 @@ public class XuguDialectTestSQL {
         try (PreparedStatement stmt = connection.prepareStatement("ALTER TABLE test_table " + dialect.getDropForeignKeyString() + "fk_name")) {
             stmt.executeUpdate();
         }
-     /*   try (PreparedStatement stmt = connection.prepareStatement("SELECT COUNT(*) FROM information_schema.table_constraints WHERE constraint_name = 'fk_name'")) {
+        try (PreparedStatement stmt = connection.prepareStatement("SELECT COUNT(*) FROM ALL_CONSTRAINTS WHERE cons_name = 'fk_name'")) {
             ResultSet rs = stmt.executeQuery();
             assertFalse(rs.next() && rs.getInt(1) > 0);
-        }*/
+        }
     }
 
     @Test
@@ -236,11 +236,11 @@ public class XuguDialectTestSQL {
         try (PreparedStatement stmt = connection.prepareStatement("CREATE TABLE comment_test (id INT) " + dialect.getTableComment("test_comment"))) {
             stmt.executeUpdate();
         }
-      /*  try (PreparedStatement stmt = connection.prepareStatement("SELECT table_comment FROM information_schema.tables WHERE table_name = 'comment_test'")) {
+        try (PreparedStatement stmt = connection.prepareStatement("SELECT comments FROM ALL_TABLES WHERE table_name = 'comment_test'")) {
             ResultSet rs = stmt.executeQuery();
             assertTrue(rs.next());
             assertEquals("test_comment", rs.getString(1));
-        }*/
+        }
     }
 
     @Test
@@ -248,11 +248,11 @@ public class XuguDialectTestSQL {
         try (PreparedStatement stmt = connection.prepareStatement("ALTER TABLE test_table ADD COLUMN comment_col INT " + dialect.getColumnComment("test_comment"))) {
             stmt.executeUpdate();
         }
-     /*   try (PreparedStatement stmt = connection.prepareStatement("SELECT column_comment FROM information_schema.columns WHERE table_name = 'test_table' AND column_name = 'comment_col'")) {
+        try (PreparedStatement stmt = connection.prepareStatement("SELECT comments FROM All_columns WHERE table_id = (SELECT table_id FROM all_tables WHERE table_name = 'test_table') AND col_name = 'comment_col'")) {
             ResultSet rs = stmt.executeQuery();
             assertTrue(rs.next());
             assertEquals("test_comment", rs.getString(1));
-        }*/
+        }
     }
 
     // 5.0.0.Beta2中淘汰
