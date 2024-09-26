@@ -5,14 +5,14 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>xugu.dialect</groupId>
-    <artifactId>hibernate-orm-5.3.34.Final</artifactId>
+    <artifactId>hibernate-orm-5.3.35.Final</artifactId>
     <version>1.0-SNAPSHOT</version>
 
     <properties>
         <maven.compiler.source>8</maven.compiler.source>
         <maven.compiler.target>8</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <hibernate.version>5.3.34.Final</hibernate.version>
+        <hibernate.version>5.3.35.Final</hibernate.version>
     </properties>
 
 
