@@ -490,6 +490,11 @@ public class XuguDialect extends Dialect {
         return super.escapeLiteral( literal ).replace("\\", "\\\\");
     }
 
+    @Override
+    public boolean supportsUnionAll() {
+        return true;
+    }
+
 
 
 
