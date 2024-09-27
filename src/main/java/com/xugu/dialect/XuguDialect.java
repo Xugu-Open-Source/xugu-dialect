@@ -37,10 +37,19 @@ import org.hibernate.type.StandardBasicTypes;
 import java.sql.CallableStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class XuguDialect extends Dialect {
 
     private DefaultUniqueDelegate uniqueDelegate;
+
+    private static final Pattern ESCAPE_PATTERN = Pattern.compile(
+            "\\",
+            Pattern.LITERAL
+    );
+    public static final String ESCAPE_PATTERN_REPLACEMENT = Matcher.quoteReplacement(
+            "\\\\" );
 
 
     public XuguDialect() {
@@ -487,7 +496,7 @@ public class XuguDialect extends Dialect {
 
     @Override
     protected String escapeLiteral(String literal) {
-        return super.escapeLiteral( literal ).replace("\\", "\\\\");
+        return ESCAPE_PATTERN.matcher( super.escapeLiteral( literal ) ).replaceAll( ESCAPE_PATTERN_REPLACEMENT );
     }
 
     @Override
