@@ -186,6 +186,13 @@ public class XuguDialect extends Dialect {
         registerFunction("sha", new StandardSQLFunction("sha", StandardBasicTypes.STRING) );
 
         registerFunction( "concat", new StandardSQLFunction( "concat", StandardBasicTypes.STRING ) );
+        //from57
+        registerFunction( "to_base64", new StandardSQLFunction( "to_base64", StandardBasicTypes.STRING ) );
+        registerFunction( "from_base64", new StandardSQLFunction( "from_base64", StandardBasicTypes.STRING ) );
+        //from8
+        registerFunction( "regexp_replace", new StandardSQLFunction( "regexp_replace", StandardBasicTypes.STRING ) );
+        registerFunction( "regexp_instr", new StandardSQLFunction( "regexp_instr", StandardBasicTypes.INTEGER ) );
+        registerFunction( "regexp_substr", new StandardSQLFunction( "regexp_substr", StandardBasicTypes.STRING ) );
 
         getDefaultProperties().setProperty(Environment.MAX_FETCH_DEPTH, "2");
         getDefaultProperties().setProperty(Environment.STATEMENT_BATCH_SIZE, DEFAULT_BATCH_SIZE);
