@@ -192,8 +192,8 @@ public class SelectTest {
         Session session = utils.openSession();
         Transaction tx = session.beginTransaction();
 
-        Query query = session.createQuery("from User where  name = ?");
-        query.setParameter(0, "测试名1");
+        Query query = session.createQuery("from User where  name = ?1");
+        query.setParameter(1, "测试名1");
         List<User> list = query.list();
         for (User user : list) {
             log.info("User表数据{}",user);

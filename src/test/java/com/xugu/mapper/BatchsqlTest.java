@@ -39,7 +39,7 @@ public class BatchsqlTest {
             connection.setAutoCommit(true);
             statement = connection.createStatement();
             //sql”Ôæ‰
-            String sql = "insert into idty values(66,'dfefe');update idty set name = 'xuguweiyeougaun' where id =66;select * from idty";
+            String sql = "insert into idty values(66,'dfefe');update idty set name = 'xuguweiyeougaun' where id =66;select * from idty;delete from idty where id=66;";
             boolean result = statement.execute(sql);
             log.info("result:"+result);
             Assert.assertEquals(false,result);

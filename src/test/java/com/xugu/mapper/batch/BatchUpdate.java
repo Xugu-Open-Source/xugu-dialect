@@ -74,7 +74,7 @@ public class BatchUpdate {
         String hql1 = "from Identity where id = :id_val";
         //开启事务
         session.beginTransaction();
-        Query query1 = session.createQuery(hql1).setParameter("id_val",99523);
+        Query query1 = session.createQuery(hql1).setParameter("id_val",148670);
         //执行语句，获取结果集
         List<Identity> identityList = query1.list();
         for (Identity vo:identityList) {

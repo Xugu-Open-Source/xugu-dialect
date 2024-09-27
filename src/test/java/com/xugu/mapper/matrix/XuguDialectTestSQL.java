@@ -54,6 +54,10 @@ public class XuguDialectTestSQL {
         }
     }
 
+    @Test
+    public void runTest() throws Exception{
+
+    }
 
     // todo
     @Test

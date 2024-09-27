@@ -32,7 +32,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * æ•°æ®åº“è¡¨æ“ä½œ(éå®ä½“ç±»æ•°æ®è·å–)
+ * Êı¾İ¿â±í²Ù×÷(·ÇÊµÌåÀàÊı¾İ»ñÈ¡)
  * 
  * @author xugu-publish
  * @date 2019-02-01
@@ -42,12 +42,12 @@ import java.util.UUID;
 public class DatabaseNativeTest {
 
 	/**
-	 * @description æ„å»ºæ—¥å¿—å¯¹è±¡
+	 * @description ¹¹½¨ÈÕÖ¾¶ÔÏó
 	 **/
 	 Logger log = LoggerFactory.getLogger(DatabaseNativeTest.class);
 
 	/**
-	 * Sessionå·¥å…·ç±»
+	 * Session¹¤¾ßÀà
 	 */
 	private static Utils utils;
 
@@ -72,100 +72,100 @@ public class DatabaseNativeTest {
 	}
 
 	/**
-	 *  æ’å…¥æµ‹è¯•æ•°æ®
+	 *  ²åÈë²âÊÔÊı¾İ
 	 */
 	@Test
 	public void testInsert() throws SQLException {
 
-		//æ‰‹åŠ¨å¼€å¯äº‹åŠ¡
+		//ÊÖ¶¯¿ªÆôÊÂÎñ
 		Transaction transaction = session.beginTransaction();
 
 		SessionFactory sessionFactory = utils.getSessionFactory();
-		//ä»sessionFactoryä¸­è·å–connection
+		//´ÓsessionFactoryÖĞ»ñÈ¡connection
 		Connection connection = sessionFactory.getSessionFactoryOptions().getServiceRegistry().getService(ConnectionProvider.class).getConnection();
 		Statement statement = connection.createStatement();
-		//æ¸…ç©ºè¡¨
+		//Çå¿Õ±í
 		String sql1 = "truncate usert";
 		statement.execute(sql1);
 
-		//æ„å»ºå®ä½“å¯¹è±¡
+		//¹¹½¨ÊµÌå¶ÔÏó
 		User user = new User();
 		user.setId(UUID.randomUUID().toString());
-		user.setName("å®ä½“è¡¨æµ‹è¯•å");
+		user.setName("ÊµÌå±í²âÊÔÃû");
 		user.setPassword("123456");
-		user.setPolicy("hibernateæµ‹è¯•333");
+		user.setPolicy("hibernate²âÊÔ333");
 		user.setOrganflag(2);
-		log.info("æ’å…¥çš„æ•°æ®ä¸ºï¼š"+user);
-		//è°ƒç”¨save() ä¿å­˜æ•°æ®åˆ°è¡¨
+		log.info("²åÈëµÄÊı¾İÎª£º"+user);
+		//µ÷ÓÃsave() ±£´æÊı¾İµ½±í
 		session.save(user);
-		//æäº¤äº‹åŠ¡
+		//Ìá½»ÊÂÎñ
 		transaction.commit();
-		//æœŸæœ›å€¼
+		//ÆÚÍûÖµ
 		String expected = user.toString();
-		//å®é™…å€¼
+		//Êµ¼ÊÖµ
 		String actual =session.load(User.class,user.getId()).toString();
-		//ä½¿ç”¨æ–­è¨€æœºåˆ¶åˆ¤æ–­
+		//Ê¹ÓÃ¶ÏÑÔ»úÖÆÅĞ¶Ï
 		Assert.assertEquals(expected,actual);
 
 	}
 
 	/**
-	 * è·å–å®ä½“è¡¨æ•°æ®
+	 * »ñÈ¡ÊµÌå±íÊı¾İ
 	 */
 	@Test
 	public void testSelect() {
 
-		//æ‰‹åŠ¨å¼€å¯äº‹åŠ¡
+		//ÊÖ¶¯¿ªÆôÊÂÎñ
 		Transaction transaction = session.beginTransaction();
 		User user = null;
-		//æŒ‡å®šæ¡ä»¶æŸ¥è¯¢
+		//Ö¸¶¨Ìõ¼ş²éÑ¯
 		String hql = "from User where name = :name_val";
 		Query query = session.createQuery(hql);
-		query.setParameter("name_val", "å®ä½“è¡¨æµ‹è¯•å");
-		//æ‰§è¡Œè¯­å¥ï¼Œè·å–ç»“æœé›†
+		query.setParameter("name_val", "ÊµÌå±í²âÊÔÃû");
+		//Ö´ĞĞÓï¾ä£¬»ñÈ¡½á¹û¼¯
 		List<User> list = query.list();
 		for (User val:list) {
 			user = val ;
-			log.info("æŸ¥è¯¢å¾—åˆ°çš„æ•°æ®ä¸ºï¼š"+val);
+			log.info("²éÑ¯µÃµ½µÄÊı¾İÎª£º"+val);
 		}
 		transaction.commit();
-		//æœŸæœ›å€¼
+		//ÆÚÍûÖµ
 		int expected = 1;
-		//å®é™…å€¼
+		//Êµ¼ÊÖµ
 		int actual = list.size();
-		//ä½¿ç”¨æ–­è¨€æœºåˆ¶åˆ¤æ–­
+		//Ê¹ÓÃ¶ÏÑÔ»úÖÆÅĞ¶Ï
 		Assert.assertEquals(expected,actual);
 
 
 	}
 
 	/**
-	 * è·å–éå®ä½“è¡¨æ•°æ®
+	 * »ñÈ¡·ÇÊµÌå±íÊı¾İ
 	 */
 	@Test
 	public void testStatis() throws ClassNotFoundException {
 
 		String sql = "SELECT u.id  as id  , u.name as countId  from USERT u ";
-		//æ‰‹åŠ¨å¼€å¯äº‹åŠ¡
+		//ÊÖ¶¯¿ªÆôÊÂÎñ
 		Transaction transaction = session.beginTransaction();
 
-		// æ‰§è¡ŒåŸç”ŸSQLè¯­å¥
+		// Ö´ĞĞÔ­ÉúSQLÓï¾ä
 		Query<DataCount> query =  session.createNativeQuery(sql)
 				.addScalar("id", StandardBasicTypes.STRING)
 				.addScalar("countId",StandardBasicTypes.STRING);
-		// SQLè¯­å¥è¿”å›ç»“æœé›†å°è£…ä¸ºBean
+		// SQLÓï¾ä·µ»Ø½á¹û¼¯·â×°ÎªBean
 		query.unwrap(NativeQueryImpl.class).setResultTransformer(Transformers.aliasToBean(DataCount.class));
 		List<DataCount> list = query.getResultList();
-		//æäº¤äº‹åŠ¡
+		//Ìá½»ÊÂÎñ
 		transaction.commit();
 		for (DataCount o : list) {
-			log.info("éå®ä½“ç±»æ•°æ®ï¼š" + o);
+			log.info("·ÇÊµÌåÀàÊı¾İ£º" + o);
 		}
-		//æœŸæœ›å€¼
+		//ÆÚÍûÖµ
 		int expected = 1;
-		//å®é™…å€¼
+		//Êµ¼ÊÖµ
 		int actual =list.size();
-		//ä½¿ç”¨æ–­è¨€æœºåˆ¶åˆ¤æ–­
+		//Ê¹ÓÃ¶ÏÑÔ»úÖÆÅĞ¶Ï
 		Assert.assertEquals(expected,actual);
 
 

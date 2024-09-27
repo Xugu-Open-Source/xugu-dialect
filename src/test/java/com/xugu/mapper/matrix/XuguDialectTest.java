@@ -49,7 +49,7 @@ public class XuguDialectTest {
 
 
 
-   // @Test
+    @Test
     public void testEscapeLiteral1() throws Exception {
         // 创建 XuguDialect 实例
         XuguDialect dialect = new XuguDialect();
