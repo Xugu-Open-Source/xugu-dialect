@@ -512,6 +512,16 @@ public class XuguDialect extends Dialect {
     }
 
 
+    @Override
+    public boolean supportsRowValueConstructorSyntaxInSet() {
+        return false;
+    }
+    @Override
+    public boolean supportsSelectAliasInGroupByClause() {
+        return true;
+    }
+
+
 
 
 }
