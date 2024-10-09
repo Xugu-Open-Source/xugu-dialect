@@ -5,11 +5,13 @@
 	<session-factory>
         <!-- 加载数据库 -->
 		<property name="hibernate.connection.driver_class">com.xugu.cloudjdbc.Driver</property>
-		<property name="hibernate.connection.url">jdbc:xugu://127.0.0.1:5138/SYSTEM</property>
+		<property name="hibernate.connection.url">jdbc:xugu://127.0.0.1:5138/TEST1</property>
 		<property name="hibernate.connection.password">SYSDBA</property>
 		<property name="hibernate.connection.username">SYSDBA</property>
 		<property name="hibernate.dialect">com.xugu.dialect.XuguDialect</property>
 		<property name="hibernate.show_sql">true</property>
+		<property name="hibernate.format_sql">true</property>
+		<property name="hibernate.use_sql_comments">true</property>
 <!--		 <property name="hibernate.format_sql">true</property>-->
 <!--		 <property name="hibernate.hbm2ddl.auto">update</property>-->
 		<!-- <property name="hibernate.cache.use_second_level_cache">true</property>

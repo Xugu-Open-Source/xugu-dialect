@@ -74,26 +74,24 @@ alter table T_LINKMAN add constraint "FKJTGU0OOCF35IJ4FMULU123VWK" foreign key("
 
 -- 测试多对多实体表  Role-T_ROLE  --
 create table T_ROLE(
-"ROLE_ID" integer not null,
-"ROLE_NAME" varchar(255),
-"ROLE_MEMO" varchar(255)
+                       "ROLE_ID" integer identity(1,1) primary key not null,
+                       "ROLE_NAME" varchar(255),
+                       "ROLE_MEMO" varchar(255)
 );
--- Alter Table Add PrimaryKey Constraint --
-alter table T_ROLE add constraint "PK_S29592160094159728" primary key("ROLE_ID");
+
 
 -- 测试多对多实体表  User-T_USER  --
 create table T_USER(
-"USER_ID" integer not null,
-"USER_NAME" varchar(255),
-"USER_PASSWORD" varchar(255)
+                       "USER_ID" integer identity(1,1) primary key not null,
+                       "USER_NAME" varchar(255),
+                       "USER_PASSWORD" varchar(255)
 );
--- Alter Table Add PrimaryKey Constraint --
-alter table T_USER add constraint "PK_S30235160094159730" primary key("USER_ID");
+
 
 -- 测试多对多中间表   --
 create table USER_ROLE(
-"USERID" integer not null,
-"ROLEID" integer not null
+                          "USERID" integer not null,
+                          "ROLEID" integer not null
 );
 -- Alter Table Add PrimaryKey Constraint --
 alter table USER_ROLE add constraint "PK_S6799160094159732" primary key("ROLEID","USERID");
@@ -101,7 +99,6 @@ alter table USER_ROLE add constraint "PK_S6799160094159732" primary key("ROLEID"
 alter table USER_ROLE add constraint "FKCWOF70UFE1SG8JH46FHRGV5WP" foreign key("ROLEID") references T_ROLE("ROLE_ID") on update no action on delete no action;
 -- Alter Table Add ForeignKey Constraint --
 alter table USER_ROLE add constraint "FKKCA1YTIL11I8FFAMB9X4IT65M" foreign key("USERID") references T_USER("USER_ID") on update no action on delete no action;
-
 
 --测试临时表--
 create temp table  TAB_DRUID(

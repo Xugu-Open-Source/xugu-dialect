@@ -13,7 +13,7 @@ import org.junit.Test;
 public class HibernateOnetoMany {
 
 	/**
-	 * Sessionå·¥å…·ç±»
+	 * Session¹¤¾ßÀà
 	 */
 	private static Utils utils;
 
@@ -32,7 +32,7 @@ public class HibernateOnetoMany {
 	}
 
 
-	//æ¼”ç¤ºä¸€å¯¹å¤šä¿®æ”¹
+	//ÑİÊ¾Ò»¶Ô¶àĞŞ¸Ä
 	@Test
 	public void testUpdate() {
 		SessionFactory sessionFactory = null;
@@ -40,49 +40,49 @@ public class HibernateOnetoMany {
 		Transaction tx = null;
 		try {
 
-			//å¾—åˆ°session
+			//µÃµ½session
 			session =  utils.openSession();
-			//å¼€å¯äº‹åŠ¡
+			//¿ªÆôÊÂÎñ
 			tx = session.beginTransaction();
 			
-			//1 æ ¹æ®idæŸ¥è¯¢lucyè”ç³»äººï¼Œæ ¹æ®idæŸ¥è¯¢ç™¾åº¦çš„å®¢æˆ·
+			//1 ¸ù¾İid²éÑ¯lucyÁªÏµÈË£¬¸ù¾İid²éÑ¯°Ù¶ÈµÄ¿Í»§
 			Customer baidu = session.get(Customer.class, 1);
 			LinkMan lucy = session.get(LinkMan.class, 2);
-			//2 è®¾ç½®æŒä¹…æ€å¯¹è±¡å€¼
-			//æŠŠè”ç³»äººæ”¾åˆ°å®¢æˆ·é‡Œé¢
+			//2 ÉèÖÃ³Ö¾ÃÌ¬¶ÔÏóÖµ
+			//°ÑÁªÏµÈË·Åµ½¿Í»§ÀïÃæ
 			baidu.getSetLinkMan().add(lucy);
-			//æŠŠå®¢æˆ·æ”¾åˆ°è”ç³»äººé‡Œé¢
+			//°Ñ¿Í»§·Åµ½ÁªÏµÈËÀïÃæ
 			lucy.setCustomer(baidu);
 			
-			//æäº¤äº‹åŠ¡
+			//Ìá½»ÊÂÎñ
 			tx.commit();
 
 		}catch(Exception e) {
 			tx.rollback();
 		}finally {
 			session.close();
-			//sessionFactoryä¸éœ€è¦å…³é—­
+			//sessionFactory²»ĞèÒª¹Ø±Õ
 			//sessionFactory.close();
 		}
 	}
-	//æ¼”ç¤ºä¸€å¯¹å¤šçº§è”åˆ é™¤
+	//ÑİÊ¾Ò»¶Ô¶à¼¶ÁªÉ¾³ı
 	@Test
 	public void testDeleteDemo() {
 		SessionFactory sessionFactory = null;
 		Session session = null;
 		Transaction tx = null;
 		try {
-			//å¾—åˆ°session
+			//µÃµ½session
 			session =  utils.openSession();
-			//å¼€å¯äº‹åŠ¡
+			//¿ªÆôÊÂÎñ
 			tx = session.beginTransaction();
 			
-			// 1 æ ¹æ®idæŸ¥è¯¢å®¢æˆ·å¯¹è±¡
+			// 1 ¸ù¾İid²éÑ¯¿Í»§¶ÔÏó
 			Customer customer = session.get(Customer.class, 3);
-			//2 è°ƒç”¨æ–¹æ³•åˆ é™¤
+			//2 µ÷ÓÃ·½·¨É¾³ı
 			session.delete(customer);
 			
-			//æäº¤äº‹åŠ¡
+			//Ìá½»ÊÂÎñ
 			tx.commit();
 
 		}catch(Exception e) {
@@ -93,39 +93,39 @@ public class HibernateOnetoMany {
 		}
 	}
 
-	//æ¼”ç¤ºä¸€å¯¹å¤šçº§è”ä¿å­˜
+	//ÑİÊ¾Ò»¶Ô¶à¼¶Áª±£´æ
 	@Test
 	public void testAddDemo2() {
 		SessionFactory sessionFactory = null;
 		Session session = null;
 		Transaction tx = null;
 		try {
-			//å¾—åˆ°session
+			//µÃµ½session
 			session =  utils.openSession();
-			//å¼€å¯äº‹åŠ¡
+			//¿ªÆôÊÂÎñ
 			tx = session.beginTransaction();
 			
-			// æ·»åŠ ä¸€ä¸ªå®¢æˆ·ï¼Œä¸ºè¿™ä¸ªå®¢æˆ·æ·»åŠ ä¸€ä¸ªè”ç³»äºº
-			//1 åˆ›å»ºå®¢æˆ·å’Œè”ç³»äººå¯¹è±¡
+			// Ìí¼ÓÒ»¸ö¿Í»§£¬ÎªÕâ¸ö¿Í»§Ìí¼ÓÒ»¸öÁªÏµÈË
+			//1 ´´½¨¿Í»§ºÍÁªÏµÈË¶ÔÏó
 			Customer customer = new Customer();
-			customer.setCustName("ç™¾åº¦");
-			customer.setCustLevel("æ™®é€šå®¢æˆ·");
-			customer.setCustSource("ç½‘ç»œ");
+			customer.setCustName("°Ù¶È");
+			customer.setCustLevel("ÆÕÍ¨¿Í»§");
+			customer.setCustSource("ÍøÂç");
 			customer.setCustPhone("110");
 			customer.setCustMobile("999");
 			
 			LinkMan linkman = new LinkMan();
-			linkman.setLkm_name("å°å®");
-			linkman.setLkm_gender("ç”·");
+			linkman.setLkm_name("Ğ¡ºê");
+			linkman.setLkm_gender("ÄĞ");
 			linkman.setLkm_phone("911");
 			
-			//2 æŠŠè”ç³»äººæ”¾åˆ°å®¢æˆ·é‡Œé¢
+			//2 °ÑÁªÏµÈË·Åµ½¿Í»§ÀïÃæ
 			customer.getSetLinkMan().add(linkman);
 			
-			//3 ä¿å­˜å®¢æˆ·
+			//3 ±£´æ¿Í»§
 			session.save(customer);
 			
-			//æäº¤äº‹åŠ¡
+			//Ìá½»ÊÂÎñ
 			tx.commit();
 
 		}catch(Exception e) {
@@ -135,44 +135,44 @@ public class HibernateOnetoMany {
 		}
 	}
 
-	//æ¼”ç¤ºä¸€å¯¹å¤šçº§è”ä¿å­˜
+	//ÑİÊ¾Ò»¶Ô¶à¼¶Áª±£´æ
 	@Test
 	public void testAddDemo1() {
 		SessionFactory sessionFactory = null;
 		Session session = null;
 		Transaction tx = null;
 		try {
-			//å¾—åˆ°session
+			//µÃµ½session
 			session =  utils.openSession();
-			//å¼€å¯äº‹åŠ¡
+			//¿ªÆôÊÂÎñ
 			tx = session.beginTransaction();
 			
-			// æ·»åŠ ä¸€ä¸ªå®¢æˆ·ï¼Œä¸ºè¿™ä¸ªå®¢æˆ·æ·»åŠ ä¸€ä¸ªè”ç³»äºº
-			//1 åˆ›å»ºå®¢æˆ·å’Œè”ç³»äººå¯¹è±¡
+			// Ìí¼ÓÒ»¸ö¿Í»§£¬ÎªÕâ¸ö¿Í»§Ìí¼ÓÒ»¸öÁªÏµÈË
+			//1 ´´½¨¿Í»§ºÍÁªÏµÈË¶ÔÏó
 			Customer customer = new Customer();
-			customer.setCustName("è™šè°·");
+			customer.setCustName("Ğé¹È");
 			customer.setCustLevel("vip");
-			customer.setCustSource("ç½‘ç»œ");
+			customer.setCustSource("ÍøÂç");
 			customer.setCustPhone("110");
 			customer.setCustMobile("999");
 			
 			LinkMan linkman = new LinkMan();
 			linkman.setLkm_name("lucy");
-			linkman.setLkm_gender("ç”·");
+			linkman.setLkm_gender("ÄĞ");
 			linkman.setLkm_phone("911");
 			
-			//2 åœ¨å®¢æˆ·è¡¨ç¤ºæ‰€æœ‰è”ç³»äººï¼Œåœ¨è”ç³»äººè¡¨ç¤ºå®¢æˆ·		
-			// å»ºç«‹å®¢æˆ·å¯¹è±¡å’Œè”ç³»äººå¯¹è±¡å…³ç³»
-			//2.1 æŠŠè”ç³»äººå¯¹è±¡ æ”¾åˆ°å®¢æˆ·å¯¹è±¡çš„seté›†åˆé‡Œé¢
+			//2 ÔÚ¿Í»§±íÊ¾ËùÓĞÁªÏµÈË£¬ÔÚÁªÏµÈË±íÊ¾¿Í»§		
+			// ½¨Á¢¿Í»§¶ÔÏóºÍÁªÏµÈË¶ÔÏó¹ØÏµ
+			//2.1 °ÑÁªÏµÈË¶ÔÏó ·Åµ½¿Í»§¶ÔÏóµÄset¼¯ºÏÀïÃæ
 			customer.getSetLinkMan().add(linkman);
-			//2.2 æŠŠå®¢æˆ·å¯¹è±¡æ”¾åˆ°è”ç³»äººé‡Œé¢
+			//2.2 °Ñ¿Í»§¶ÔÏó·Åµ½ÁªÏµÈËÀïÃæ
 			linkman.setCustomer(customer);
 			
-			//3 ä¿å­˜åˆ°æ•°æ®åº“
+			//3 ±£´æµ½Êı¾İ¿â
 			session.save(customer);
 			session.save(linkman);
 			
-			//æäº¤äº‹åŠ¡
+			//Ìá½»ÊÂÎñ
 			tx.commit();
 
 		}catch(Exception e) {

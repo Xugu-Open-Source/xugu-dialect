@@ -57,6 +57,11 @@ public class XuguDialectColumnFun {
     @Test
     public void testRegisteredFunctions() {
         Map<String, SQLFunction> functions = dialect.getFunctions();
+        assertTrue(functions.containsKey("to_base64"));
+        assertTrue(functions.containsKey("from_base64"));
+        assertTrue(functions.containsKey("regexp_replace"));
+        assertTrue(functions.containsKey("regexp_instr"));
+        assertTrue(functions.containsKey("regexp_substr"));
         assertNotNull(functions);
         assertTrue(functions.containsKey("ascii"));
         assertTrue(functions.containsKey("bin"));

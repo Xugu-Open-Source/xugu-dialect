@@ -125,16 +125,16 @@ public class HibernateManytoMany {
 			u2.setUser_password("456");
 			
 			Role r1 = new Role();
-			r1.setRole_name("总经理");
-			r1.setRole_memo("总经理");
+			r1.setRole_name("GeneralManager");
+			r1.setRole_memo("GeneralManager");
 			
 			Role r2 = new Role();
-			r2.setRole_name("秘书");
-			r2.setRole_memo("秘书");
+			r2.setRole_name("Secretary");
+			r2.setRole_memo("Secretary");
 			
 			Role r3 = new Role();
-			r3.setRole_name("保安");
-			r3.setRole_memo("保安");
+			r3.setRole_name("Security");
+			r3.setRole_memo("Security");
 			
 			//2 建立关系，把角色放到用户里面
 			// user1 -- r1/r2
