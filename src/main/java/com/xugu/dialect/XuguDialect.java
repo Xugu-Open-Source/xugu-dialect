@@ -7,7 +7,8 @@ import org.hibernate.JDBCException;
 import org.hibernate.NullPrecedence;
 import org.hibernate.boot.TempTableDdlTransactionHandling;
 import org.hibernate.dialect.Dialect;
-import java.sql.Types;
+
+import java.sql.*;
 
 import org.hibernate.dialect.function.NoArgSQLFunction;
 import org.hibernate.dialect.function.StandardSQLFunction;
@@ -21,6 +22,9 @@ import org.hibernate.dialect.pagination.LimitHandler;
 import org.hibernate.dialect.pagination.LimitHelper;
 import org.hibernate.dialect.unique.DefaultUniqueDelegate;
 import org.hibernate.dialect.unique.UniqueDelegate;
+import org.hibernate.engine.jdbc.env.spi.IdentifierCaseStrategy;
+import org.hibernate.engine.jdbc.env.spi.IdentifierHelper;
+import org.hibernate.engine.jdbc.env.spi.IdentifierHelperBuilder;
 import org.hibernate.engine.spi.RowSelection;
 import org.hibernate.exception.LockAcquisitionException;
 import org.hibernate.exception.LockTimeoutException;
@@ -34,9 +38,6 @@ import org.hibernate.mapping.Column;
 import org.hibernate.type.StandardBasicTypes;
 
 
-import java.sql.CallableStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -519,6 +520,18 @@ public class XuguDialect extends Dialect {
     @Override
     public boolean supportsSelectAliasInGroupByClause() {
         return true;
+    }
+
+    @Override
+    public IdentifierHelper buildIdentifierHelper(IdentifierHelperBuilder builder, DatabaseMetaData dbMetaData)
+            throws SQLException {
+
+        if ( dbMetaData == null ) {
+            builder.setUnquotedCaseStrategy( IdentifierCaseStrategy.MIXED );
+            builder.setQuotedCaseStrategy( IdentifierCaseStrategy.MIXED );
+        }
+
+        return super.buildIdentifierHelper( builder, dbMetaData );
     }
 
 
