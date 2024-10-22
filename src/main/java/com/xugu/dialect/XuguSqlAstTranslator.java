@@ -157,4 +157,56 @@ public class XuguSqlAstTranslator<T extends JdbcOperation> extends AbstractSqlAs
 	protected String getFromDual() {
 		return " from dual";
 	}
+
+	@Override
+	protected boolean supportsIntersect() {
+		return true;
+	}
+
+	@Override
+	protected boolean supportsDistinctFromPredicate() {
+		return false;
+	}
+
+	@Override
+	protected boolean supportsSimpleQueryGrouping() {
+		return true;
+	}
+
+
+	@Override
+	public XuguDialect getDialect() {
+		return (XuguDialect) super.getDialect();
+	}
+
+	public static String getSqlType(CastTarget castTarget, Dialect dialect) {
+		final String sqlType = castTarget.getSqlType();
+
+		if ( sqlType != null ) {
+			int parenthesesIndex = sqlType.indexOf( '(' );
+			final String baseName = parenthesesIndex == -1 ? sqlType : sqlType.substring( 0, parenthesesIndex );
+			switch ( baseName.toLowerCase( Locale.ROOT ) ) {
+				case "nclob":
+					return "clob";
+				case "long varbinary":
+				case "varbinary":
+					return "binary";
+				case "decimal":
+					return "numeric";
+			}
+		}
+		return sqlType;
+	}
+	@Override
+	public void visitCastTarget(CastTarget castTarget) {
+		String sqlType = getSqlType( castTarget, getDialect() );
+		if ( sqlType != null ) {
+			appendSql( sqlType );
+		}
+		else {
+			super.visitCastTarget( castTarget );
+		}
+	}
+
+
 }
