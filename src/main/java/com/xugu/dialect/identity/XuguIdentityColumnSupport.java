@@ -1,8 +1,12 @@
 package com.xugu.dialect.identity;
 
 import org.hibernate.dialect.identity.IdentityColumnSupportImpl;
+import org.hibernate.dialect.identity.MySQLIdentityColumnSupport;
 
 public class XuguIdentityColumnSupport extends IdentityColumnSupportImpl {
+
+    public static final XuguIdentityColumnSupport INSTANCE = new XuguIdentityColumnSupport();
+
     @Override
     public boolean supportsIdentityColumns() {
         return true;

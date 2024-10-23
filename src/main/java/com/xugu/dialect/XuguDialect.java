@@ -4,16 +4,22 @@ package com.xugu.dialect;
 import com.xugu.dialect.identity.XuguIdentityColumnSupport;
 import com.xugu.dialect.pagination.XuguLimitHandler;
 import com.xugu.dialect.sequence.XuguSequenceSupport;
-import com.xugu.dialect.unique.XuguUniqueDelegate;
 
 
+import jakarta.persistence.TemporalType;
 import org.hibernate.LockOptions;
 import org.hibernate.PessimisticLockException;
 
+import org.hibernate.boot.model.FunctionContributions;
 import org.hibernate.boot.model.TypeContributions;
 import org.hibernate.dialect.*;
 
 import java.sql.*;
+import java.time.ZonedDateTime;
+import java.time.temporal.TemporalAccessor;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.TimeZone;
 
 
 import org.hibernate.dialect.function.CommonFunctionFactory;
@@ -26,9 +32,9 @@ import org.hibernate.dialect.pagination.LimitHandler;
 import org.hibernate.dialect.sequence.SequenceSupport;
 import org.hibernate.dialect.temptable.TemporaryTable;
 import org.hibernate.dialect.temptable.TemporaryTableKind;
-import org.hibernate.dialect.unique.DefaultUniqueDelegate;
 
-import org.hibernate.dialect.unique.UniqueDelegate;
+
+
 import org.hibernate.engine.jdbc.env.spi.IdentifierCaseStrategy;
 import org.hibernate.engine.jdbc.env.spi.IdentifierHelper;
 import org.hibernate.engine.jdbc.env.spi.IdentifierHelperBuilder;
@@ -38,14 +44,15 @@ import org.hibernate.engine.spi.SessionFactoryImplementor;
 import org.hibernate.exception.LockAcquisitionException;
 
 import org.hibernate.exception.spi.SQLExceptionConversionDelegate;
-import org.hibernate.exception.spi.TemplatedViolatedConstraintNameExtractor;
+
 import org.hibernate.exception.spi.ViolatedConstraintNameExtractor;
-import org.hibernate.internal.util.JdbcExceptionHelper;
+
 
 import org.hibernate.metamodel.mapping.EntityMappingType;
 import org.hibernate.metamodel.spi.RuntimeModelCreationContext;
-import org.hibernate.query.spi.QueryEngine;
+
 import org.hibernate.query.sqm.NullOrdering;
+import org.hibernate.query.sqm.function.SqmFunctionRegistry;
 import org.hibernate.query.sqm.mutation.internal.temptable.AfterUseAction;
 import org.hibernate.query.sqm.mutation.internal.temptable.BeforeUseAction;
 import org.hibernate.query.sqm.mutation.internal.temptable.GlobalTemporaryTableInsertStrategy;
@@ -60,20 +67,21 @@ import org.hibernate.sql.ast.spi.StandardSqlAstTranslatorFactory;
 import org.hibernate.sql.ast.tree.Statement;
 import org.hibernate.sql.exec.spi.JdbcOperation;
 import org.hibernate.type.BasicTypeRegistry;
+import org.hibernate.type.SqlTypes;
 import org.hibernate.type.StandardBasicTypes;
+import org.hibernate.type.descriptor.jdbc.*;
+import org.hibernate.type.descriptor.jdbc.spi.JdbcTypeRegistry;
 import org.hibernate.type.descriptor.sql.internal.DdlTypeImpl;
 import org.hibernate.type.descriptor.sql.spi.DdlTypeRegistry;
 
 
 
-
-import static org.hibernate.exception.spi.TemplatedViolatedConstraintNameExtractor.extractUsingTemplate;
 import static org.hibernate.type.SqlTypes.*;
 import static org.hibernate.type.SqlTypes.CLOB;
+import static org.hibernate.type.descriptor.DateTimeUtils.*;
 
 public class XuguDialect extends Dialect {
 
-    private final DefaultUniqueDelegate uniqueDelegate  = new XuguUniqueDelegate( this );
 
 
     @Override
@@ -108,10 +116,10 @@ public class XuguDialect extends Dialect {
     }
 
     @Override
-    public void initializeFunctionRegistry(QueryEngine queryEngine) {
-        super.initializeFunctionRegistry( queryEngine );
+    public void initializeFunctionRegistry(FunctionContributions functionContributions) {
+        super.initializeFunctionRegistry( functionContributions );
 
-        CommonFunctionFactory functionFactory = new CommonFunctionFactory(queryEngine);
+        CommonFunctionFactory functionFactory = new CommonFunctionFactory(functionContributions);
 
         functionFactory.radians();
         functionFactory.degrees();
@@ -148,7 +156,7 @@ public class XuguDialect extends Dialect {
         //also natively supports ANSI-style substring()
         functionFactory.position();
         functionFactory.nowCurdateCurtime();
-        functionFactory.truncate();
+        functionFactory.trunc_truncate();
         functionFactory.insert();
         functionFactory.bitandorxornot_operator();
         functionFactory.bitAndOr();
@@ -162,9 +170,11 @@ public class XuguDialect extends Dialect {
         functionFactory.makedateMaketime();
         functionFactory.localtimeLocaltimestamp();
 
-        BasicTypeRegistry basicTypeRegistry = queryEngine.getTypeConfiguration().getBasicTypeRegistry();
+        BasicTypeRegistry basicTypeRegistry = functionContributions.getTypeConfiguration().getBasicTypeRegistry();
 
-        queryEngine.getSqmFunctionRegistry().noArgsBuilder( "localtime" )
+        SqmFunctionRegistry functionRegistry = functionContributions.getFunctionRegistry();
+
+        functionRegistry.noArgsBuilder( "localtime" )
                 .setInvariantType(basicTypeRegistry.resolve( StandardBasicTypes.TIMESTAMP ))
                 .setUseParenthesesWhenNoArgs( false )
                 .register();
@@ -176,6 +186,111 @@ public class XuguDialect extends Dialect {
     @Override
     public void contributeTypes(TypeContributions typeContributions, ServiceRegistry serviceRegistry) {
         super.contributeTypes( typeContributions, serviceRegistry );
+        final JdbcTypeRegistry jdbcTypeRegistry = typeContributions.getTypeConfiguration().getJdbcTypeRegistry();
+        // clob
+        if (useInputStreamToInsertBlob()) {
+            jdbcTypeRegistry.addDescriptor(
+                    Types.CLOB,
+                    ClobJdbcType.STREAM_BINDING
+            );
+        }
+        //时区
+        if (getTimeZoneSupport() == TimeZoneSupport.NATIVE) {
+            jdbcTypeRegistry.addDescriptor(TimestampUtcAsOffsetDateTimeJdbcType.INSTANCE);
+            jdbcTypeRegistry.addDescriptor(TimeUtcAsOffsetTimeJdbcType.INSTANCE);
+        } else {
+            jdbcTypeRegistry.addDescriptor(TimestampUtcAsJdbcTimestampJdbcType.INSTANCE);
+            jdbcTypeRegistry.addDescriptor(TimeUtcAsJdbcTimeJdbcType.INSTANCE);
+        }
+        //物化Lob访问
+        if (supportsMaterializedLobAccess()) {
+            jdbcTypeRegistry.addDescriptor(SqlTypes.MATERIALIZED_BLOB, BlobJdbcType.MATERIALIZED);
+            jdbcTypeRegistry.addDescriptor(SqlTypes.MATERIALIZED_CLOB, ClobJdbcType.MATERIALIZED);
+            jdbcTypeRegistry.addDescriptor(SqlTypes.MATERIALIZED_NCLOB, NClobJdbcType.MATERIALIZED);
+        }
+
+
+
+    }
+
+    @Override
+    public void appendDateTimeLiteral(
+            SqlAppender appender,
+            TemporalAccessor temporalAccessor,
+            TemporalType precision,
+            TimeZone jdbcTimeZone) {
+        switch ( precision ) {
+            case DATE:
+                appender.appendSql( "date '" );
+                appendAsDate( appender, temporalAccessor );
+                appender.appendSql( '\'' );
+                break;
+            case TIME:
+                appender.appendSql( "time '" );
+                appendAsLocalTime( appender, temporalAccessor );
+                appender.appendSql( '\'' );
+                break;
+            case TIMESTAMP:
+                if ( temporalAccessor instanceof ZonedDateTime) {
+                    temporalAccessor = ((ZonedDateTime) temporalAccessor).toOffsetDateTime();
+                }
+                appender.appendSql( "timestamp '" );
+                appendAsTimestampWithMicros( appender, temporalAccessor, supportsTemporalLiteralOffset(), jdbcTimeZone, false );
+                appender.appendSql( '\'' );
+                break;
+            default:
+                throw new IllegalArgumentException();
+        }
+    }
+
+    @Override
+    public void appendDateTimeLiteral(SqlAppender appender, Date date, TemporalType precision, TimeZone jdbcTimeZone) {
+        switch ( precision ) {
+            case DATE:
+                appender.appendSql( "date '" );
+                appendAsDate( appender, date );
+                appender.appendSql( '\'' );
+                break;
+            case TIME:
+                appender.appendSql( "time '" );
+                appendAsLocalTime( appender, date );
+                appender.appendSql( '\'' );
+                break;
+            case TIMESTAMP:
+                appender.appendSql( "timestamp '" );
+                appendAsTimestampWithMicros( appender, date, jdbcTimeZone );
+                appender.appendSql( '\'' );
+                break;
+            default:
+                throw new IllegalArgumentException();
+        }
+    }
+
+    @Override
+    public void appendDateTimeLiteral(
+            SqlAppender appender,
+            Calendar calendar,
+            TemporalType precision,
+            TimeZone jdbcTimeZone) {
+        switch ( precision ) {
+            case DATE:
+                appender.appendSql( "date '" );
+                appendAsDate( appender, calendar );
+                appender.appendSql( '\'' );
+                break;
+            case TIME:
+                appender.appendSql( "time '" );
+                appendAsLocalTime( appender, calendar );
+                appender.appendSql( '\'' );
+                break;
+            case TIMESTAMP:
+                appender.appendSql( "timestamp '" );
+                appendAsTimestampWithMillis( appender, calendar, jdbcTimeZone );
+                appender.appendSql( '\'' );
+                break;
+            default:
+                throw new IllegalArgumentException();
+        }
     }
 
 
@@ -233,6 +348,23 @@ public class XuguDialect extends Dialect {
     public String getDropForeignKeyString() {
         return " drop constraint ";
     }
+
+    @Override
+    public String getDropUniqueKeyString() {
+        return "drop constraint";
+    }
+
+    @Override
+    public String getAlterColumnTypeString(String columnName, String columnType, String columnDefinition) {
+        return "alter column" +" "+ columnName + " " + columnType;
+    }
+
+    @Override
+    public boolean supportsAlterColumnType() {
+        return true;
+    }
+
+
 
     @Override
     public LimitHandler getLimitHandler() {
@@ -368,10 +500,6 @@ public class XuguDialect extends Dialect {
     }
 
 
-    @Override
-    public UniqueDelegate getUniqueDelegate() {
-        return uniqueDelegate;
-    }
 
     @Override
     public boolean supportsLockTimeouts() {
@@ -422,7 +550,7 @@ public class XuguDialect extends Dialect {
 
     @Override
     public IdentityColumnSupport getIdentityColumnSupport() {
-        return new XuguIdentityColumnSupport();
+        return XuguIdentityColumnSupport.INSTANCE;
     }
 
     public boolean hasSelfReferentialForeignKeyBug() {
@@ -550,7 +678,7 @@ public class XuguDialect extends Dialect {
             case LockOptions.WAIT_FOREVER:
                 return lockString;
             default:
-                return supportsWait() ? lockString + " wait " + timeout : lockString;
+                return supportsWait() ? lockString + " wait " + getTimeoutInSeconds( timeout ) : lockString;
         }
     }
 
@@ -630,6 +758,21 @@ public class XuguDialect extends Dialect {
     @Override
     public boolean supportsUnionAll() {
         return true;
+    }
+
+    @Override
+    public boolean canDisableConstraints() {
+        return true;
+    }
+
+    @Override
+    public String getDisableConstraintStatement(String tableName, String name) {
+        return "alter table " + tableName + " disable constraint " + name;
+    }
+
+    @Override
+    public String getEnableConstraintStatement(String tableName, String name) {
+        return "alter table " + tableName + " enable constraint " + name;
     }
 
 

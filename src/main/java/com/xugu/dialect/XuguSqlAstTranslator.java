@@ -109,13 +109,6 @@ public class XuguSqlAstTranslator<T extends JdbcOperation> extends AbstractSqlAs
 		}
 	}
 
-	@Override
-	protected void renderSearchClause(CteStatement cte) {
-	}
-
-	@Override
-	protected void renderCycleClause(CteStatement cte) {
-	}
 
 	@Override
 	protected void renderComparison(Expression lhs, ComparisonOperator operator, Expression rhs) {
@@ -154,6 +147,17 @@ public class XuguSqlAstTranslator<T extends JdbcOperation> extends AbstractSqlAs
 	}
 
 	@Override
+	protected boolean supportsWithClause() {
+		return true;
+	}
+
+	@Override
+	protected boolean needsRecursiveKeywordInWithClause() {
+		return false;
+	}
+
+
+	@Override
 	protected String getFromDual() {
 		return " from dual";
 	}
@@ -178,9 +182,18 @@ public class XuguSqlAstTranslator<T extends JdbcOperation> extends AbstractSqlAs
 	public XuguDialect getDialect() {
 		return (XuguDialect) super.getDialect();
 	}
-
+	@Deprecated(forRemoval = true)
 	public static String getSqlType(CastTarget castTarget, Dialect dialect) {
-		final String sqlType = castTarget.getSqlType();
+		return getSqlType( castTarget, castTarget.getSqlType(), dialect );
+	}
+
+	public static String getSqlType(CastTarget castTarget, SessionFactoryImplementor factory) {
+		final String sqlType = getSqlTypeName( castTarget, factory );
+		return getSqlType( castTarget, sqlType, factory.getJdbcServices().getDialect() );
+	}
+
+
+	public static String getSqlType(CastTarget castTarget, String sqlType, Dialect dialect) {
 
 		if ( sqlType != null ) {
 			int parenthesesIndex = sqlType.indexOf( '(' );
@@ -199,7 +212,7 @@ public class XuguSqlAstTranslator<T extends JdbcOperation> extends AbstractSqlAs
 	}
 	@Override
 	public void visitCastTarget(CastTarget castTarget) {
-		String sqlType = getSqlType( castTarget, getDialect() );
+		String sqlType = getSqlType( castTarget, getSessionFactory());
 		if ( sqlType != null ) {
 			appendSql( sqlType );
 		}
