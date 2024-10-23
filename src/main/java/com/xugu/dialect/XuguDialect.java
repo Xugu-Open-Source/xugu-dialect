@@ -51,7 +51,7 @@ import org.hibernate.exception.spi.ViolatedConstraintNameExtractor;
 import org.hibernate.metamodel.mapping.EntityMappingType;
 import org.hibernate.metamodel.spi.RuntimeModelCreationContext;
 
-import org.hibernate.query.sqm.NullOrdering;
+
 import org.hibernate.query.sqm.function.SqmFunctionRegistry;
 import org.hibernate.query.sqm.mutation.internal.temptable.AfterUseAction;
 import org.hibernate.query.sqm.mutation.internal.temptable.BeforeUseAction;
@@ -403,6 +403,12 @@ public class XuguDialect extends Dialect {
         return "select uuid()";
     }
 
+
+    @Override
+    public boolean supportsCommentOn() {
+        return true;
+    }
+
     @Override
     public String getTableComment(String comment) {
         return " comment '" + comment + "'";
@@ -474,6 +480,11 @@ public class XuguDialect extends Dialect {
 
 
     @Override
+    public boolean supportsIsTrue() {
+        return true;
+    }
+
+    @Override
     public boolean supportsCurrentTimestampSelection() {
         return true;
     }
@@ -503,10 +514,6 @@ public class XuguDialect extends Dialect {
 
     @Override
     public boolean supportsLockTimeouts() {
-        // yes, we do handle "lock timeout" conditions in the exception conversion delegate,
-        // but that's a hardcoded lock timeout period across the whole entire MySQL database.
-        // MySQL does not support specifying lock timeouts as part of the SQL statement, which is really
-        // what this meta method is asking.
         return false;
     }
 
