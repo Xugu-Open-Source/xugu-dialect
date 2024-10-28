@@ -11,6 +11,6 @@ public class XuguUniqueDelegate extends DefaultUniqueDelegate {
 
     @Override
     protected String getDropUnique() {
-        return " drop index ";
+        return " drop constraint ";
     }
 }
