@@ -141,10 +141,6 @@ public class XuguSqlAstTranslator<T extends JdbcOperation> extends AbstractSqlAs
 	}
 
 
-	@Override
-	protected String getDual() {
-		return " dual";
-	}
 
 	@Override
 	protected boolean supportsIntersect() {

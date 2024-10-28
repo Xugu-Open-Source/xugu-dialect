@@ -794,6 +794,12 @@ public class XuguDialect extends Dialect {
     }
 
 
+    @Override
+    public String getDual() {
+        return "dual";
+    }
+
+
 
 
 

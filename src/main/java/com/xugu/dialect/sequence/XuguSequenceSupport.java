@@ -7,7 +7,7 @@ import org.hibernate.dialect.sequence.SequenceSupport;
 
 public class XuguSequenceSupport extends NextvalSequenceSupport {
 
-    public static final SequenceSupport INSTANCE = new OracleSequenceSupport();
+    public static final SequenceSupport INSTANCE = new XuguSequenceSupport();
 
     @Override
     public String getFromDual() {
