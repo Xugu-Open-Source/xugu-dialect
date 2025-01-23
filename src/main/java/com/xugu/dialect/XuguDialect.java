@@ -53,10 +53,7 @@ import org.hibernate.metamodel.spi.RuntimeModelCreationContext;
 
 
 import org.hibernate.query.sqm.function.SqmFunctionRegistry;
-import org.hibernate.query.sqm.mutation.internal.temptable.AfterUseAction;
-import org.hibernate.query.sqm.mutation.internal.temptable.BeforeUseAction;
-import org.hibernate.query.sqm.mutation.internal.temptable.GlobalTemporaryTableInsertStrategy;
-import org.hibernate.query.sqm.mutation.internal.temptable.GlobalTemporaryTableMutationStrategy;
+import org.hibernate.query.sqm.mutation.internal.temptable.*;
 import org.hibernate.query.sqm.mutation.spi.SqmMultiTableInsertStrategy;
 import org.hibernate.query.sqm.mutation.spi.SqmMultiTableMutationStrategy;
 import org.hibernate.service.ServiceRegistry;
@@ -443,7 +440,7 @@ public class XuguDialect extends Dialect {
     public SqmMultiTableInsertStrategy getFallbackSqmInsertStrategy(
             EntityMappingType rootEntityDescriptor,
             RuntimeModelCreationContext runtimeModelCreationContext) {
-        return new GlobalTemporaryTableInsertStrategy(
+        return new LocalTemporaryTableInsertStrategy(
                 TemporaryTable.createEntityTable(
                         rootEntityDescriptor,
                         name -> TemporaryTable.ENTITY_TABLE_PREFIX + name,
