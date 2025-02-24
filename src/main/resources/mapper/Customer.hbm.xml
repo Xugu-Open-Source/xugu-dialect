@@ -10,7 +10,7 @@
 	-->
 	<class name="com.xugu.entity.onetomany.Customer" table="t_customer">
 		<id name="cid" column="cid">
-			<generator class="native" />
+			<generator class="identity" />
 		</id>
 		<property name="custName" column="custName"></property>
 		<property name="custLevel" column="custLevel"></property>

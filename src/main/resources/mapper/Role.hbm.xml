@@ -10,7 +10,7 @@
 	-->
 	<class name="com.xugu.entity.manytomany.Role" table="t_role">
 		<id name="role_id" column="role_id">
-			<generator class="native"></generator>
+			<generator class="identity" />
 		</id>
 		<property name="role_name" column="role_name"></property>
 		<property name="role_memo" column="role_memo"></property>

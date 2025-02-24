@@ -10,7 +10,7 @@
 	-->
 	<class name="com.xugu.entity.onetomany.LinkMan" table="t_linkman">
 		<id name="lkm_id" column="lkm_id">
-			<generator class="native" />
+			<generator class="identity" />
 		</id>
 		<property name="lkm_name" column="lkm_name"></property>
 		<property name="lkm_gender" column="lkm_gender"></property>

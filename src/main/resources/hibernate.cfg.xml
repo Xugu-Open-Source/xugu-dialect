@@ -5,7 +5,7 @@
 	<session-factory>
         <!-- 加载数据库 -->
 		<property name="hibernate.connection.driver_class">com.xugu.cloudjdbc.Driver</property>
-		<property name="hibernate.connection.url">jdbc:xugu://127.0.0.1:5138/SYSTEM</property>
+		<property name="hibernate.connection.url">jdbc:xugu://127.0.0.1:5137/SYSTEM?current_schema=test_hibernate</property>
 		<property name="hibernate.connection.password">SYSDBA</property>
 		<property name="hibernate.connection.username">SYSDBA</property>
 		<property name="hibernate.dialect">com.xugu.dialect.XuguDialect</property>
@@ -28,6 +28,7 @@
 		<property name="hibernate.c3p0.timeout">120</property>
 		<!-- 设置数据库 -->
 		<property name="hibernate.c3p0.idle_test_period">3000</property>
+		<!--配置对象映射-->
 		<mapping resource="mapper/User.hbm.xml" />
 		<mapping resource="mapper/Identity.hbm.xml" />
 		<mapping resource = "mapper/TabDruid.hbm.xml"/>

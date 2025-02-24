@@ -10,7 +10,7 @@
 	-->
 	<class name="com.xugu.entity.manytomany.User1" table="t_user">
 		<id name="user_id" column="user_id">
-			<generator class="native"></generator>
+			<generator class="identity" />
 		</id>
 		<property name="user_name" column="user_name"></property>
 		<property name="user_password" column="user_password"></property>
