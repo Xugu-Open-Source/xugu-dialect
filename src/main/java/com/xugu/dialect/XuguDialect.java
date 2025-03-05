@@ -471,7 +471,7 @@ public class XuguDialect extends Dialect {
     }
 
     public AfterUseAction getTemporaryTableAfterUseAction() {
-        return AfterUseAction.DROP;
+        return AfterUseAction.CLEAN;
     }
 
     public BeforeUseAction getTemporaryTableBeforeUseAction() {
