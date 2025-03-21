@@ -46,10 +46,7 @@ import org.hibernate.metamodel.mapping.EntityMappingType;
 import org.hibernate.metamodel.spi.RuntimeModelCreationContext;
 import org.hibernate.query.spi.QueryEngine;
 import org.hibernate.query.sqm.NullOrdering;
-import org.hibernate.query.sqm.mutation.internal.temptable.AfterUseAction;
-import org.hibernate.query.sqm.mutation.internal.temptable.BeforeUseAction;
-import org.hibernate.query.sqm.mutation.internal.temptable.GlobalTemporaryTableInsertStrategy;
-import org.hibernate.query.sqm.mutation.internal.temptable.GlobalTemporaryTableMutationStrategy;
+import org.hibernate.query.sqm.mutation.internal.temptable.*;
 import org.hibernate.query.sqm.mutation.spi.SqmMultiTableInsertStrategy;
 import org.hibernate.query.sqm.mutation.spi.SqmMultiTableMutationStrategy;
 import org.hibernate.service.ServiceRegistry;
@@ -59,6 +56,7 @@ import org.hibernate.sql.ast.spi.SqlAppender;
 import org.hibernate.sql.ast.spi.StandardSqlAstTranslatorFactory;
 import org.hibernate.sql.ast.tree.Statement;
 import org.hibernate.sql.exec.spi.JdbcOperation;
+import org.hibernate.tool.schema.extract.spi.SequenceInformationExtractor;
 import org.hibernate.type.BasicTypeRegistry;
 import org.hibernate.type.StandardBasicTypes;
 import org.hibernate.type.descriptor.sql.internal.DdlTypeImpl;
@@ -289,7 +287,7 @@ public class XuguDialect extends Dialect {
     public SqmMultiTableMutationStrategy getFallbackSqmMutationStrategy(
             EntityMappingType rootEntityDescriptor,
             RuntimeModelCreationContext runtimeModelCreationContext) {
-        return new GlobalTemporaryTableMutationStrategy(
+        return new LocalTemporaryTableMutationStrategy(
                 TemporaryTable.createIdTable(
                         rootEntityDescriptor,
                         basename -> TemporaryTable.ID_TABLE_PREFIX + basename,
@@ -305,7 +303,7 @@ public class XuguDialect extends Dialect {
     public SqmMultiTableInsertStrategy getFallbackSqmInsertStrategy(
             EntityMappingType rootEntityDescriptor,
             RuntimeModelCreationContext runtimeModelCreationContext) {
-        return new GlobalTemporaryTableInsertStrategy(
+        return new LocalTemporaryTableInsertStrategy(
                 TemporaryTable.createEntityTable(
                         rootEntityDescriptor,
                         name -> TemporaryTable.ENTITY_TABLE_PREFIX + name,
@@ -318,7 +316,7 @@ public class XuguDialect extends Dialect {
 
     @Override
     public TemporaryTableKind getSupportedTemporaryTableKind() {
-        return TemporaryTableKind.GLOBAL;
+        return TemporaryTableKind.LOCAL;
     }
 
 
@@ -340,7 +338,16 @@ public class XuguDialect extends Dialect {
         return BeforeUseAction.CREATE;
     }
 
+    @Override
+    public String getQuerySequencesString() {
+        return "SELECT * FROM all_sequences sq, all_schemas sh WHERE sq.schema_id = sh.schema_id AND sh.schema_name IN (SELECT  current_schema)";
 
+    }
+
+
+    public SequenceInformationExtractor getSequenceInformationExtractor() {
+        return SequenceInformationExtractorXuguDatabaseImpl.INSTANCE;
+    }
     @Override
     public boolean supportsCurrentTimestampSelection() {
         return true;
