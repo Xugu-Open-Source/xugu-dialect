@@ -63,6 +63,7 @@ import org.hibernate.sql.ast.spi.SqlAppender;
 import org.hibernate.sql.ast.spi.StandardSqlAstTranslatorFactory;
 import org.hibernate.sql.ast.tree.Statement;
 import org.hibernate.sql.exec.spi.JdbcOperation;
+import org.hibernate.tool.schema.extract.spi.SequenceInformationExtractor;
 import org.hibernate.type.BasicTypeRegistry;
 import org.hibernate.type.SqlTypes;
 import org.hibernate.type.StandardBasicTypes;
@@ -475,6 +476,15 @@ public class XuguDialect extends Dialect {
     }
 
 
+    @Override
+    public String getQuerySequencesString() {
+        return "SELECT * FROM all_sequences sq, all_schemas sh WHERE sq.schema_id = sh.schema_id AND sh.schema_name IN (SELECT  current_schema)";
+
+    }
+
+    public SequenceInformationExtractor getSequenceInformationExtractor() {
+        return SequenceInformationExtractorXuguDatabaseImpl.INSTANCE;
+    }
     @Override
     public boolean supportsIsTrue() {
         return true;
