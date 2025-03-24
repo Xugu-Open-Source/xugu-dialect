@@ -63,6 +63,7 @@ import org.hibernate.sql.ast.spi.SqlAppender;
 import org.hibernate.sql.ast.spi.StandardSqlAstTranslatorFactory;
 import org.hibernate.sql.ast.tree.Statement;
 import org.hibernate.sql.exec.spi.JdbcOperation;
+import org.hibernate.tool.schema.extract.spi.SequenceInformationExtractor;
 import org.hibernate.type.BasicTypeRegistry;
 import org.hibernate.type.SqlTypes;
 import org.hibernate.type.StandardBasicTypes;
@@ -424,7 +425,7 @@ public class XuguDialect extends Dialect {
     public SqmMultiTableMutationStrategy getFallbackSqmMutationStrategy(
             EntityMappingType rootEntityDescriptor,
             RuntimeModelCreationContext runtimeModelCreationContext) {
-        return new GlobalTemporaryTableMutationStrategy(
+        return new LocalTemporaryTableMutationStrategy(
                 TemporaryTable.createIdTable(
                         rootEntityDescriptor,
                         basename -> TemporaryTable.ID_TABLE_PREFIX + basename,
@@ -453,9 +454,8 @@ public class XuguDialect extends Dialect {
 
     @Override
     public TemporaryTableKind getSupportedTemporaryTableKind() {
-        return TemporaryTableKind.GLOBAL;
+        return TemporaryTableKind.LOCAL;
     }
-
 
     @Override
     public String getTemporaryTableCreateCommand() {
@@ -475,7 +475,15 @@ public class XuguDialect extends Dialect {
         return BeforeUseAction.CREATE;
     }
 
+    @Override
+    public String getQuerySequencesString() {
+        return "SELECT * FROM all_sequences sq, all_schemas sh WHERE sq.schema_id = sh.schema_id AND sh.schema_name IN (SELECT  current_schema)";
 
+    }
+
+    public SequenceInformationExtractor getSequenceInformationExtractor() {
+        return SequenceInformationExtractorXuguDatabaseImpl.INSTANCE;
+    }
     @Override
     public boolean supportsIsTrue() {
         return true;
