@@ -18,4 +18,14 @@ public class XuguSequenceSupport extends NextvalSequenceSupport {
     public boolean sometimesNeedsStartingValue() {
         return true;
     }
+    @Override
+    public String getCreateSequenceString(String sequenceName) {
+        return "create sequence " + sequenceName + " start with 1";
+    }
+
+
+    @Override
+    public String getCreateSequenceString(String sequenceName, int initialValue, int incrementSize) {
+        return "create sequence " + sequenceName + " start with " + initialValue + " increment by " + incrementSize;
+    }
 }
