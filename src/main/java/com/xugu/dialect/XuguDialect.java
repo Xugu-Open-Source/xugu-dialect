@@ -725,6 +725,57 @@ public class XuguDialect extends Dialect {
         return " for update";
     }
 
+    /*
+    做任务队列/并发消费时常用：别人锁住的行我跳过，直接拿没锁的。（暂不支持）
+     */
+    @Override
+    public String getForUpdateSkipLockedString() {
+//        return supportsSkipLocked()
+//                ? " for update skip locked"
+//                : getForUpdateString();
+        return getForUpdateString();
+
+    }
+
+    @Override
+    public String getForUpdateSkipLockedString(String aliases) {
+//        return supportsSkipLocked()
+//                ? getForUpdateString( aliases ) + " skip locked"
+//                : getForUpdateSkipLockedString();
+        return getForUpdateString( aliases );
+
+    }
+
+    /*
+    加锁时不等待
+     */
+    @Override
+    public String getForUpdateNowaitString() {
+//        return supportsNoWait()
+//                ? " for update nowait"
+//                : getForUpdateString();
+        return getForUpdateString();
+
+    }
+
+    /*
+    做任务队列/并发消费时常用：别人锁住的行我跳过，直接拿没锁的。
+     */
+    @Override
+    public String getForUpdateNowaitString(String aliases) {
+//        return supportsNoWait()
+//                ? getForUpdateString( aliases ) + " nowait"
+//                : getForUpdateNowaitString();
+        return getForUpdateString( aliases );
+
+    }
+
+    @Override
+    public String getForUpdateString(String aliases) {
+//        return " for update of " + aliases;
+        return getForUpdateString();
+    }
+
     @Override
     public boolean supportsOffsetInSubquery() {
         return true;
@@ -738,6 +789,26 @@ public class XuguDialect extends Dialect {
     @Override
     public boolean supportsLateral() {
         return true;
+    }
+
+    /*
+    是否支持递归 CTE（WITH RECURSIVE）
+    Hibernate 在某些查询/功能（尤其复杂查询改写）里可能会用递归 CTE，如果方言说支持，它才会走这条路。
+    举例：
+    with recursive org_tree as (
+       select id, parent_id, name
+       from dept
+       where id = 10
+       union all
+       select d.id, d.parent_id, d.name
+       from dept d
+       join org_tree t on d.parent_id = t.id
+    )
+    select * from org_tree;
+     */
+    @Override
+    public boolean supportsRecursiveCTE() {
+        return false;
     }
 
     @Override
@@ -774,9 +845,36 @@ public class XuguDialect extends Dialect {
         return true;
     }
 
+    /*
+    这是 Hibernate 用来判断 GROUP BY 语句里哪些列可以不写 的能力声明（和函数依赖/SQL 标准有关）。
+返回 TABLE_GROUP 大意是：在某些情况下允许 Hibernate 做更激进的 SQL 简化/推断（MySQLDialect 也是这么配的）。（暂不支持）
+     */
+    @Override
+    public FunctionalDependencyAnalysisSupport getFunctionalDependencyAnalysisSupport() {
+//        return FunctionalDependencyAnalysisSupportImpl.TABLE_GROUP;
+        return FunctionalDependencyAnalysisSupportImpl.NONE;
+
+    }
+
     @Override
     public boolean canDisableConstraints() {
         return true;
+    }
+
+    /*
+    Hibernate 在做批量导入/清理、或某些 schema 工具场景，可能希望临时关闭外键检查以提升速度或避免顺序问题。暂不支持
+     */
+    @Override
+    public String getDisableConstraintsStatement() {
+//        return "set foreign_key_checks = 0";
+        return null;
+    }
+
+    @Override
+    public String getEnableConstraintsStatement() {
+//        return "set foreign_key_checks = 1";
+        return null;
+
     }
 
     @Override
@@ -804,6 +902,48 @@ public class XuguDialect extends Dialect {
     @Override
     public String getDual() {
         return "dual";
+    }
+
+    /*
+    限制 SQL 里 别名长度、标识符长度（表名/列名/索引名等）。Hibernate 会生成很长的别名（尤其复杂 join），如果超过数据库限制，会出现“标识符过长”错误。
+     */
+    @Override
+    public int getMaxAliasLength() {
+        return 128;
+    }
+
+    @Override
+    public int getMaxIdentifierLength() {
+        return 128;
+    }
+
+    /**
+     * 是否支持 NULLS FIRST / NULLS LAST
+     * 含义：Hibernate 在生成 order by 时，如果你要求 nulls first/last，它会先问方言“你能不能直接生成 NULLS FIRST/LAST？”
+     *
+     * 你新增的实现：返回 false，表示 不要生成 ... nulls first/last，Hibernate 会尝试用别的方式（比如 CASE 表达式）去“模拟 null 排序”，避免虚谷不支持时报错。
+     * @return
+     */
+    @Override
+    public boolean supportsNullPrecedence() {
+        return true;
+    }
+
+    /*
+    LOB（CLOB/BLOB）字段更新时，某些数据库/JDBC 驱动对“就地修改”是否能被检测并正确同步；返回 false 意味着 Hibernate 不依赖这类传播能力，采取更保守策略。
+    更多是 JDBC/驱动层行为，不太适合用 SQL 片段精确举例；可以理解为“对大字段更新走保守路径”。
+     */
+    @Override
+    public boolean supportsLobValueChangePropagation() {
+        return false;
+    }
+
+    /*
+    是否默认把 JDBC warnings 打到日志里；返回 false 表示默认不啰嗦。
+     */
+    @Override
+    public boolean isJdbcLogWarningsEnabledByDefault() {
+        return false;
     }
 
 
