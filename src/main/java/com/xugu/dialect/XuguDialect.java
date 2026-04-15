@@ -12,11 +12,16 @@ import org.hibernate.dialect.function.CommonFunctionFactory;
 import org.hibernate.dialect.identity.IdentityColumnSupport;
 import org.hibernate.dialect.pagination.LimitHandler;
 import org.hibernate.dialect.sequence.SequenceSupport;
+import org.hibernate.engine.jdbc.env.spi.IdentifierCaseStrategy;
+import org.hibernate.engine.jdbc.env.spi.IdentifierHelper;
+import org.hibernate.engine.jdbc.env.spi.IdentifierHelperBuilder;
 import org.hibernate.engine.jdbc.env.spi.NameQualifierSupport;
 import org.hibernate.engine.spi.SessionFactoryImplementor;
 import org.hibernate.exception.LockAcquisitionException;
 import org.hibernate.exception.spi.SQLExceptionConversionDelegate;
+import org.hibernate.exception.spi.ViolatedConstraintNameExtractor;
 import org.hibernate.query.sqm.function.SqmFunctionRegistry;
+import org.hibernate.query.sqm.mutation.internal.temptable.AfterUseAction;
 import org.hibernate.service.ServiceRegistry;
 import org.hibernate.sql.ast.SqlAstTranslator;
 import org.hibernate.sql.ast.SqlAstTranslatorFactory;
@@ -39,6 +44,7 @@ import org.hibernate.type.descriptor.jdbc.spi.JdbcTypeRegistry;
 import org.hibernate.type.descriptor.sql.internal.DdlTypeImpl;
 import org.hibernate.type.descriptor.sql.spi.DdlTypeRegistry;
 
+import java.sql.*;
 import java.sql.CallableStatement;
 import java.sql.SQLException;
 import java.sql.Types;
@@ -211,6 +217,11 @@ public class XuguDialect extends MySQLDialect {
     }
 
     @Override
+    public ViolatedConstraintNameExtractor getViolatedConstraintNameExtractor() {
+        return super.getViolatedConstraintNameExtractor();
+    }
+
+    @Override
     public String getDropForeignKeyString() {
         return " drop constraint ";
     }
@@ -231,6 +242,11 @@ public class XuguDialect extends MySQLDialect {
     }
 
     @Override
+    public String getTableComment(String comment) {
+        return " comment '" + comment + "'";
+    }
+
+    @Override
     public NullOrdering getNullOrdering() {
         return NullOrdering.GREATEST;
     }
@@ -238,6 +254,10 @@ public class XuguDialect extends MySQLDialect {
     @Override
     public String getTemporaryTableDropCommand() {
         return "drop  table";
+    }
+
+    public AfterUseAction getTemporaryTableAfterUseAction() {
+        return AfterUseAction.CLEAN;
     }
 
     @Override
@@ -279,6 +299,15 @@ public class XuguDialect extends MySQLDialect {
     @Override
     public NameQualifierSupport getNameQualifierSupport() {
         return NameQualifierSupport.SCHEMA;
+    }
+
+    @Override
+    public IdentifierHelper buildIdentifierHelper(IdentifierHelperBuilder builder, DatabaseMetaData dbMetaData) throws SQLException {
+        if (dbMetaData == null) {
+            builder.setUnquotedCaseStrategy(IdentifierCaseStrategy.MIXED);
+            builder.setQuotedCaseStrategy(IdentifierCaseStrategy.MIXED);
+        }
+        return super.buildIdentifierHelper(builder, dbMetaData);
     }
 
     @Override
@@ -386,6 +415,9 @@ public class XuguDialect extends MySQLDialect {
         return getWriteLockString(aliases, timeout);
     }
 
+    /*
+    做任务队列/并发消费时常用：别人锁住的行我跳过，直接拿没锁的。（暂不支持）
+     */
     @Override
     public String getForUpdateSkipLockedString() {
         return getForUpdateString();
@@ -431,6 +463,18 @@ public class XuguDialect extends MySQLDialect {
         return RowLockStrategy.COLUMN;
     }
 
+
+
+    @Override
+    protected void registerDefaultKeywords() {
+        super.registerDefaultKeywords();
+        registerKeyword("key");
+    }
+
+    /*
+    这是 Hibernate 用来判断 GROUP BY 语句里哪些列可以不写 的能力声明（和函数依赖/SQL 标准有关）。
+返回 TABLE_GROUP 大意是：在某些情况下允许 Hibernate 做更激进的 SQL 简化/推断（MySQLDialect 也是这么配的）。（暂不支持）
+     */
     @Override
     public FunctionalDependencyAnalysisSupport getFunctionalDependencyAnalysisSupport() {
         return FunctionalDependencyAnalysisSupportImpl.NONE;
@@ -470,4 +514,22 @@ public class XuguDialect extends MySQLDialect {
     public boolean supportsNullPrecedence() {
         return true;
     }
+
+    /*
+    LOB（CLOB/BLOB）字段更新时，某些数据库/JDBC 驱动对“就地修改”是否能被检测并正确同步；返回 false 意味着 Hibernate 不依赖这类传播能力，采取更保守策略。
+    更多是 JDBC/驱动层行为，不太适合用 SQL 片段精确举例；可以理解为“对大字段更新走保守路径”。
+     */
+    @Override
+    public boolean supportsLobValueChangePropagation() {
+        return false;
+    }
+
+    /*
+    是否默认把 JDBC warnings 打到日志里；返回 false 表示默认不啰嗦。
+     */
+    @Override
+    public boolean isJdbcLogWarningsEnabledByDefault() {
+        return false;
+    }
+
 }

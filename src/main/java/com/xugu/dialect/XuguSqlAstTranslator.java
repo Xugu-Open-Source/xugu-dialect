@@ -11,20 +11,13 @@ import org.hibernate.dialect.Dialect;
 import org.hibernate.dialect.MySQLSqlAstTranslator;
 import org.hibernate.engine.spi.SessionFactoryImplementor;
 import org.hibernate.query.IllegalQueryOperationException;
-import org.hibernate.query.sqm.*;
 import org.hibernate.sql.ast.Clause;
-import org.hibernate.sql.ast.spi.AbstractSqlAstTranslator;
 import org.hibernate.sql.ast.tree.Statement;
 import org.hibernate.sql.ast.tree.expression.*;
 import org.hibernate.sql.ast.tree.from.NamedTableReference;
-import org.hibernate.sql.ast.tree.from.ValuesTableReference;
 import org.hibernate.sql.ast.tree.insert.ConflictClause;
-import org.hibernate.sql.ast.tree.insert.InsertSelectStatement;
-import org.hibernate.sql.ast.tree.predicate.BooleanExpressionPredicate;
 import org.hibernate.sql.ast.tree.select.*;
-import org.hibernate.sql.exec.internal.JdbcOperationQueryInsertImpl;
 import org.hibernate.sql.exec.spi.JdbcOperation;
-import org.hibernate.sql.exec.spi.JdbcOperationQueryInsert;
 
 import java.util.Locale;
 
@@ -101,11 +94,6 @@ public class XuguSqlAstTranslator<T extends JdbcOperation> extends MySQLSqlAstTr
     @Override
     protected boolean needsRecursiveKeywordInWithClause() {
         return false;
-    }
-
-    @Override
-    protected boolean supportsIntersect() {
-        return true;
     }
 
     @Override
