@@ -3,7 +3,6 @@ package com.xugu.dialect;
 import com.xugu.dialect.identity.XuguIdentityColumnSupport;
 import com.xugu.dialect.pagination.XuguLimitHandler;
 import com.xugu.dialect.sequence.XuguSequenceSupport;
-import jakarta.persistence.TemporalType;
 import org.hibernate.LockOptions;
 import org.hibernate.PessimisticLockException;
 import org.hibernate.boot.model.FunctionContributions;
@@ -13,8 +12,6 @@ import org.hibernate.dialect.function.CommonFunctionFactory;
 import org.hibernate.dialect.identity.IdentityColumnSupport;
 import org.hibernate.dialect.pagination.LimitHandler;
 import org.hibernate.dialect.sequence.SequenceSupport;
-import org.hibernate.dialect.temptable.TemporaryTable;
-import org.hibernate.dialect.temptable.TemporaryTableKind;
 import org.hibernate.engine.jdbc.env.spi.IdentifierCaseStrategy;
 import org.hibernate.engine.jdbc.env.spi.IdentifierHelper;
 import org.hibernate.engine.jdbc.env.spi.IdentifierHelperBuilder;
@@ -23,15 +20,8 @@ import org.hibernate.engine.spi.SessionFactoryImplementor;
 import org.hibernate.exception.LockAcquisitionException;
 import org.hibernate.exception.spi.SQLExceptionConversionDelegate;
 import org.hibernate.exception.spi.ViolatedConstraintNameExtractor;
-import org.hibernate.metamodel.mapping.EntityMappingType;
-import org.hibernate.metamodel.spi.RuntimeModelCreationContext;
 import org.hibernate.query.sqm.function.SqmFunctionRegistry;
 import org.hibernate.query.sqm.mutation.internal.temptable.AfterUseAction;
-import org.hibernate.query.sqm.mutation.internal.temptable.BeforeUseAction;
-import org.hibernate.query.sqm.mutation.internal.temptable.LocalTemporaryTableInsertStrategy;
-import org.hibernate.query.sqm.mutation.internal.temptable.LocalTemporaryTableMutationStrategy;
-import org.hibernate.query.sqm.mutation.spi.SqmMultiTableInsertStrategy;
-import org.hibernate.query.sqm.mutation.spi.SqmMultiTableMutationStrategy;
 import org.hibernate.service.ServiceRegistry;
 import org.hibernate.sql.ast.SqlAstTranslator;
 import org.hibernate.sql.ast.SqlAstTranslatorFactory;
@@ -49,16 +39,11 @@ import org.hibernate.type.descriptor.sql.internal.DdlTypeImpl;
 import org.hibernate.type.descriptor.sql.spi.DdlTypeRegistry;
 
 import java.sql.*;
-import java.time.ZonedDateTime;
-import java.time.temporal.TemporalAccessor;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.TimeZone;
 
 import static org.hibernate.type.SqlTypes.*;
 import static org.hibernate.type.descriptor.DateTimeUtils.*;
 
-public class XuguDialect extends Dialect {
+public class XuguDialect extends MySQLDialect {
 
     @Override
     protected String columnType(int sqlTypeCode) {
@@ -169,78 +154,6 @@ public class XuguDialect extends Dialect {
     }
 
     @Override
-    public void appendDateTimeLiteral(SqlAppender appender, TemporalAccessor temporalAccessor, TemporalType precision, TimeZone jdbcTimeZone) {
-        switch (precision) {
-            case DATE:
-                appender.appendSql("date '");
-                appendAsDate(appender, temporalAccessor);
-                appender.appendSql('\'');
-                break;
-            case TIME:
-                appender.appendSql("time '");
-                appendAsLocalTime(appender, temporalAccessor);
-                appender.appendSql('\'');
-                break;
-            case TIMESTAMP:
-                if (temporalAccessor instanceof ZonedDateTime) {
-                    temporalAccessor = ((ZonedDateTime) temporalAccessor).toOffsetDateTime();
-                }
-                appender.appendSql("timestamp '");
-                appendAsTimestampWithMicros(appender, temporalAccessor, supportsTemporalLiteralOffset(), jdbcTimeZone, false);
-                appender.appendSql('\'');
-                break;
-            default:
-                throw new IllegalArgumentException();
-        }
-    }
-
-    @Override
-    public void appendDateTimeLiteral(SqlAppender appender, Date date, TemporalType precision, TimeZone jdbcTimeZone) {
-        switch (precision) {
-            case DATE:
-                appender.appendSql("date '");
-                appendAsDate(appender, date);
-                appender.appendSql('\'');
-                break;
-            case TIME:
-                appender.appendSql("time '");
-                appendAsLocalTime(appender, date);
-                appender.appendSql('\'');
-                break;
-            case TIMESTAMP:
-                appender.appendSql("timestamp '");
-                appendAsTimestampWithMicros(appender, date, jdbcTimeZone);
-                appender.appendSql('\'');
-                break;
-            default:
-                throw new IllegalArgumentException();
-        }
-    }
-
-    @Override
-    public void appendDateTimeLiteral(SqlAppender appender, Calendar calendar, TemporalType precision, TimeZone jdbcTimeZone) {
-        switch (precision) {
-            case DATE:
-                appender.appendSql("date '");
-                appendAsDate(appender, calendar);
-                appender.appendSql('\'');
-                break;
-            case TIME:
-                appender.appendSql("time '");
-                appendAsLocalTime(appender, calendar);
-                appender.appendSql('\'');
-                break;
-            case TIMESTAMP:
-                appender.appendSql("timestamp '");
-                appendAsTimestampWithMillis(appender, calendar, jdbcTimeZone);
-                appender.appendSql('\'');
-                break;
-            default:
-                throw new IllegalArgumentException();
-        }
-    }
-
-    @Override
     public SqlAstTranslatorFactory getSqlAstTranslatorFactory() {
         return new StandardSqlAstTranslatorFactory() {
             @Override
@@ -266,18 +179,6 @@ public class XuguDialect extends Dialect {
     }
 
     @Override
-    public boolean qualifyIndexName() {
-        return false;
-    }
-
-    @Override
-    public String getAddForeignKeyConstraintString(String constraintName, String[] foreignKey, String referencedTable, String[] primaryKey, boolean referencesPrimaryKey) {
-        final String cols = String.join(", ", foreignKey);
-        final String referencedCols = String.join(", ", primaryKey);
-        return String.format(" add constraint %s foreign key (%s) references %s (%s)", constraintName, cols, referencedTable, referencedCols);
-    }
-
-    @Override
     public String getDropForeignKeyString() {
         return " drop constraint ";
     }
@@ -293,62 +194,12 @@ public class XuguDialect extends Dialect {
     }
 
     @Override
-    public boolean supportsAlterColumnType() {
-        return true;
-    }
-
-    @Override
     public LimitHandler getLimitHandler() {
         return XuguLimitHandler.INSTANCE;
     }
 
     @Override
-    public char closeQuote() {
-        return '`';
-    }
-
-    @Override
-    public char openQuote() {
-        return '`';
-    }
-
-    @Override
-    public boolean canCreateCatalog() {
-        return true;
-    }
-
-    @Override
-    public String[] getCreateCatalogCommand(String catalogName) {
-        return new String[]{"create database " + catalogName};
-    }
-
-    @Override
-    public String[] getDropCatalogCommand(String catalogName) {
-        return new String[]{"drop database " + catalogName};
-    }
-
-    @Override
-    public boolean supportsIfExistsBeforeTableName() {
-        return true;
-    }
-
-    @Override
-    public String getSelectGUIDString() {
-        return "select uuid()";
-    }
-
-    @Override
-    public boolean supportsCommentOn() {
-        return true;
-    }
-
-    @Override
     public String getTableComment(String comment) {
-        return " comment '" + comment + "'";
-    }
-
-    @Override
-    public String getColumnComment(String comment) {
         return " comment '" + comment + "'";
     }
 
@@ -358,42 +209,12 @@ public class XuguDialect extends Dialect {
     }
 
     @Override
-    public SqmMultiTableMutationStrategy getFallbackSqmMutationStrategy(EntityMappingType rootEntityDescriptor, RuntimeModelCreationContext runtimeModelCreationContext) {
-        return new LocalTemporaryTableMutationStrategy(
-                TemporaryTable.createIdTable(rootEntityDescriptor, basename -> TemporaryTable.ID_TABLE_PREFIX + basename, this, runtimeModelCreationContext),
-                runtimeModelCreationContext.getSessionFactory()
-        );
-    }
-
-    @Override
-    public SqmMultiTableInsertStrategy getFallbackSqmInsertStrategy(EntityMappingType rootEntityDescriptor, RuntimeModelCreationContext runtimeModelCreationContext) {
-        return new LocalTemporaryTableInsertStrategy(
-                TemporaryTable.createEntityTable(rootEntityDescriptor, name -> TemporaryTable.ENTITY_TABLE_PREFIX + name, this, runtimeModelCreationContext),
-                runtimeModelCreationContext.getSessionFactory()
-        );
-    }
-
-    @Override
-    public TemporaryTableKind getSupportedTemporaryTableKind() {
-        return TemporaryTableKind.LOCAL;
-    }
-
-    @Override
-    public String getTemporaryTableCreateCommand() {
-        return "create temporary table if not exists";
-    }
-
-    @Override
     public String getTemporaryTableDropCommand() {
         return "drop  table";
     }
 
     public AfterUseAction getTemporaryTableAfterUseAction() {
         return AfterUseAction.CLEAN;
-    }
-
-    public BeforeUseAction getTemporaryTableBeforeUseAction() {
-        return BeforeUseAction.CREATE;
     }
 
     @Override
@@ -406,43 +227,9 @@ public class XuguDialect extends Dialect {
     }
 
     @Override
-    public boolean supportsIsTrue() {
-        return true;
-    }
-
-    @Override
-    public boolean supportsCurrentTimestampSelection() {
-        return true;
-    }
-
-    @Override
-    public boolean isCurrentTimestampSelectStringCallable() {
-        return false;
-    }
-
-    @Override
-    public String getCurrentTimestampSelectString() {
-        return "select now()";
-    }
-
-    @Override
     public int registerResultSetOutParameter(CallableStatement statement, int col) throws SQLException {
         statement.registerOutParameter(col, Types.OTHER);
         return col;
-    }
-
-    @Override
-    public ResultSet getResultSet(CallableStatement ps) throws SQLException {
-        boolean isResultSet = ps.execute();
-        while (!isResultSet && ps.getUpdateCount() != -1) {
-            isResultSet = ps.getMoreResults();
-        }
-        return ps.getResultSet();
-    }
-
-    @Override
-    public boolean supportsLockTimeouts() {
-        return false;
     }
 
     @Override
@@ -575,30 +362,21 @@ public class XuguDialect extends Dialect {
         return getWriteLockString( aliases, timeout );
     }
 
-    @Override
-    public String getForUpdateString() {
-        return " for update";
-    }
-
     /*
     做任务队列/并发消费时常用：别人锁住的行我跳过，直接拿没锁的。（暂不支持）
      */
     @Override
     public String getForUpdateSkipLockedString() {
-//        return supportsSkipLocked()
-//                ? " for update skip locked"
-//                : getForUpdateString();
-        return getForUpdateString();
-
+        return supportsSkipLocked()
+                ? " for update skip locked"
+                : getForUpdateString();
     }
 
     @Override
     public String getForUpdateSkipLockedString(String aliases) {
-//        return supportsSkipLocked()
-//                ? getForUpdateString( aliases ) + " skip locked"
-//                : getForUpdateSkipLockedString();
-        return getForUpdateString( aliases );
-
+        return supportsSkipLocked()
+                ? getForUpdateString( aliases ) + " skip locked"
+                : getForUpdateSkipLockedString();
     }
 
     /*
@@ -606,11 +384,9 @@ public class XuguDialect extends Dialect {
      */
     @Override
     public String getForUpdateNowaitString() {
-//        return supportsNoWait()
-//                ? " for update nowait"
-//                : getForUpdateString();
-        return getForUpdateString();
-
+        return supportsNoWait()
+                ? " for update nowait"
+                : getForUpdateString();
     }
 
     /*
@@ -618,23 +394,17 @@ public class XuguDialect extends Dialect {
      */
     @Override
     public String getForUpdateNowaitString(String aliases) {
-//        return supportsNoWait()
-//                ? getForUpdateString( aliases ) + " nowait"
-//                : getForUpdateNowaitString();
-        return getForUpdateString( aliases );
-
+        return supportsNoWait()
+                ? getForUpdateString( aliases ) + " nowait"
+                : getForUpdateNowaitString();
     }
 
     @Override
     public String getForUpdateString(String aliases) {
-//        return " for update of " + aliases;
-        return getForUpdateString();
-    }
-
-    @Override
-    public boolean supportsOffsetInSubquery() {
-        return true;
-    }
+        return supportsSkipLocked()
+                ? getForUpdateString( aliases ) + " skip locked"
+                // fall back to skip locking all aliases
+                : getForUpdateSkipLockedString();    }
 
     @Override
     public boolean supportsWindowFunctions() {
@@ -668,16 +438,11 @@ public class XuguDialect extends Dialect {
 
     @Override
     public boolean supportsSkipLocked() {
-        return true;
+        return false;
     }
 
     @Override
     public boolean supportsNoWait() {
-        return true;
-    }
-
-    @Override
-    public boolean supportsWait() {
         return false;
     }
 
@@ -694,16 +459,6 @@ public class XuguDialect extends Dialect {
         registerKeyword("key");
     }
 
-    @Override
-    public boolean supportsSubqueryOnMutatingTable() {
-        return false;
-    }
-
-    @Override
-    public boolean supportsUnionAll() {
-        return true;
-    }
-
     /*
     这是 Hibernate 用来判断 GROUP BY 语句里哪些列可以不写 的能力声明（和函数依赖/SQL 标准有关）。
 返回 TABLE_GROUP 大意是：在某些情况下允许 Hibernate 做更激进的 SQL 简化/推断（MySQLDialect 也是这么配的）。（暂不支持）
@@ -711,11 +466,6 @@ public class XuguDialect extends Dialect {
     @Override
     public FunctionalDependencyAnalysisSupport getFunctionalDependencyAnalysisSupport() {
         return FunctionalDependencyAnalysisSupportImpl.NONE;
-    }
-
-    @Override
-    public boolean canDisableConstraints() {
-        return true;
     }
 
     @Override
@@ -738,21 +488,6 @@ public class XuguDialect extends Dialect {
         return "alter table " + tableName + " enable constraint " + name;
     }
 
-    @Override
-    public DmlTargetColumnQualifierSupport getDmlTargetColumnQualifierSupport() {
-        return DmlTargetColumnQualifierSupport.TABLE_ALIAS;
-    }
-
-    @Override
-    public boolean supportsFromClauseInUpdate() {
-        return true;
-    }
-
-    @Override
-    public String getDual() {
-        return "dual";
-    }
-
     /*
     限制 SQL 里 别名长度、标识符长度（表名/列名/索引名等）。Hibernate 会生成很长的别名（尤其复杂 join），如果超过数据库限制，会出现“标识符过长”错误。
      */
@@ -771,7 +506,6 @@ public class XuguDialect extends Dialect {
      * 含义：Hibernate 在生成 order by 时，如果你要求 nulls first/last，它会先问方言“你能不能直接生成 NULLS FIRST/LAST？”
      *
      * 你新增的实现：返回 false，表示 不要生成 ... nulls first/last，Hibernate 会尝试用别的方式（比如 CASE 表达式）去“模拟 null 排序”，避免虚谷不支持时报错。
-     * @return
      */
     @Override
     public boolean supportsNullPrecedence() {
@@ -795,8 +529,4 @@ public class XuguDialect extends Dialect {
         return false;
     }
 
-    @Override
-    public boolean supportsBindingNullSqlTypeForSetNull() {
-        return true;
-    }
 }
