@@ -2,11 +2,14 @@ package com.xugu.dialect;
 
 import org.hibernate.tool.schema.extract.internal.SequenceInformationExtractorLegacyImpl;
 
+import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
 public class SequenceInformationExtractorXuguDatabaseImpl extends SequenceInformationExtractorLegacyImpl {
-    public static final SequenceInformationExtractorXuguDatabaseImpl INSTANCE = new SequenceInformationExtractorXuguDatabaseImpl();
+
+    public static final SequenceInformationExtractorXuguDatabaseImpl INSTANCE =
+            new SequenceInformationExtractorXuguDatabaseImpl();
 
     @Override
     protected String sequenceCatalogColumn() {
@@ -34,22 +37,27 @@ public class SequenceInformationExtractorXuguDatabaseImpl extends SequenceInform
     }
 
     @Override
-    protected Number resultSetIncrementValue(ResultSet resultSet) throws SQLException {
-        return resultSet.getBigDecimal(sequenceIncrementColumn());
+    protected String sequenceIncrementColumn() {
+        return "STEP_VAL";
     }
 
     @Override
     protected Number resultSetMinValue(ResultSet resultSet) throws SQLException {
-        return resultSet.getBigDecimal(sequenceMinValueColumn());
+        return asBigDecimal(resultSet, sequenceMinValueColumn());
     }
 
     @Override
     protected Number resultSetMaxValue(ResultSet resultSet) throws SQLException {
-        return resultSet.getBigDecimal(sequenceMaxValueColumn());
+        return asBigDecimal(resultSet, sequenceMaxValueColumn());
     }
 
     @Override
-    protected String sequenceIncrementColumn() {
-        return "STEP_VAL";
+    protected Number resultSetIncrementValue(ResultSet resultSet) throws SQLException {
+        return asBigDecimal(resultSet, sequenceIncrementColumn());
+    }
+
+    private static BigDecimal asBigDecimal(ResultSet resultSet, String columnName) throws SQLException {
+        final BigDecimal value = resultSet.getBigDecimal(columnName);
+        return value == null ? BigDecimal.ZERO : value;
     }
 }
