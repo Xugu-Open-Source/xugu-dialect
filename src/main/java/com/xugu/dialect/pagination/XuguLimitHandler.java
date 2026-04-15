@@ -1,75 +1,60 @@
 package com.xugu.dialect.pagination;
 
-import org.hibernate.dialect.pagination.AbstractLimitHandler;
+import org.hibernate.dialect.pagination.LimitLimitHandler;
 import org.hibernate.query.spi.Limit;
-import org.hibernate.query.spi.QueryOptions;
 
-import java.util.Locale;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
-public class XuguLimitHandler extends AbstractLimitHandler {
+public class XuguLimitHandler extends LimitLimitHandler {
 
-    private boolean bindLimitParametersInReverseOrder;
-    private boolean useMaxForLimit;
-    private boolean supportOffset;
+    private static final Pattern LOCK_CLAUSE_PATTERN = Pattern.compile(
+            "\\s+(for\\s+update|lock\\s+in\\s+shared\\s+mode)\\s*;?\\s*$",
+            Pattern.CASE_INSENSITIVE
+    );
 
     public static final XuguLimitHandler INSTANCE = new XuguLimitHandler();
 
-    XuguLimitHandler() {
-    }
-
     @Override
-    public String processSql(String sql, Limit limit, QueryOptions queryOptions) {
-        boolean hasOffset = hasFirstRow(limit);
-        sql = sql.trim();
-        String forUpdateClause = null;
-        boolean isForUpdate = false;
-        int forUpdateIndex = sql.toLowerCase(Locale.ROOT).lastIndexOf("for update");
-        if (forUpdateIndex > -1) {
-            bindLimitParametersInReverseOrder = true;
-            useMaxForLimit = true;
-            supportOffset = false;
-            forUpdateClause = sql.substring(forUpdateIndex);
-            sql = sql.substring(0, forUpdateIndex - 1);
-            isForUpdate = true;
+    public String processSql(String sql, Limit limit) {
+        if (!hasMaxRows(limit)) {
+            return sql;
+        }
+
+        String workingSql = sql.trim();
+        String lockClause = "";
+
+        final Matcher matcher = LOCK_CLAUSE_PATTERN.matcher(workingSql);
+        if (matcher.find()) {
+            lockClause = workingSql.substring(matcher.start()).trim();
+            workingSql = workingSql.substring(0, matcher.start()).trim();
+        }
+
+        final StringBuilder result = new StringBuilder(workingSql.length() + 32);
+        result.append(workingSql);
+
+        if (!lockClause.isEmpty()) {
+            result.append(' ').append(lockClause);
+        }
+
+        if (hasFirstRow(limit)) {
+            result.append(" limit ").append(getMaxOrLimit(limit)).append(" offset ").append(getFirstRow(limit));
         } else {
-            bindLimitParametersInReverseOrder = false;
-            useMaxForLimit = false;
-            supportOffset = true;
+            result.append(" limit ").append(getMaxOrLimit(limit));
         }
 
-        StringBuilder pagingSelect = new StringBuilder(sql.length() + 100);
-        pagingSelect.append(sql);
-        if (hasOffset) {
-            pagingSelect.append(" limit ? offset ?");
-        } else {
-            pagingSelect.append(" limit ?");
-        }
-
-        if (isForUpdate) {
-            pagingSelect.append(" ");
-            pagingSelect.append(forUpdateClause);
-        }
-
-        return pagingSelect.toString();
+        return result.toString();
     }
 
     @Override
-    public final boolean supportsLimit() {
-        return true;
+    public int bindLimitParametersAtStartOfQuery(Limit limit, PreparedStatement statement, int index) throws SQLException {
+        return 0;
     }
 
     @Override
-    public boolean supportsOffset() {
-        return supportOffset;
-    }
-
-    @Override
-    public boolean bindLimitParametersInReverseOrder() {
-        return bindLimitParametersInReverseOrder;
-    }
-
-    @Override
-    public boolean useMaxForLimit() {
-        return useMaxForLimit;
+    public int bindLimitParametersAtEndOfQuery(Limit limit, PreparedStatement statement, int index) throws SQLException {
+        return 0;
     }
 }
