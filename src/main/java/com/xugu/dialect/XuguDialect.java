@@ -77,7 +77,7 @@ public class XuguDialect extends MySQLDialect {
         ddlTypeRegistry.addDescriptor(new DdlTypeImpl(DECIMAL, "NUMERIC($p,$s)", this));
         ddlTypeRegistry.addDescriptor(new DdlTypeImpl(CHAR, "CHAR($l)", this));
         ddlTypeRegistry.addDescriptor(new DdlTypeImpl(VARCHAR, "VARCHAR($l)", this));
-        ddlTypeRegistry.addDescriptor(new DdlTypeImpl(LONGVARCHAR, "VARCHAR", this));
+        ddlTypeRegistry.addDescriptor(new DdlTypeImpl(LONGVARCHAR, "clob", this));
         ddlTypeRegistry.addDescriptor(new DdlTypeImpl(VARBINARY, "BINARY", this));
         ddlTypeRegistry.addDescriptor(new DdlTypeImpl(LONGVARBINARY, "BLOB", this));
         ddlTypeRegistry.addDescriptor(new DdlTypeImpl(CLOB, "clob", this));

@@ -7,7 +7,6 @@
 package com.xugu.dialect;
 
 import org.hibernate.LockMode;
-import org.hibernate.dialect.Dialect;
 import org.hibernate.dialect.MySQLSqlAstTranslator;
 import org.hibernate.engine.spi.SessionFactoryImplementor;
 import org.hibernate.query.IllegalQueryOperationException;
@@ -107,16 +106,16 @@ public class XuguSqlAstTranslator<T extends JdbcOperation> extends MySQLSqlAstTr
     }
 
     @Deprecated(forRemoval = true)
-    public static String getSqlType(CastTarget castTarget, Dialect dialect) {
-        return getSqlType(castTarget, castTarget.getSqlType(), dialect);
+    public static String getSqlType(CastTarget castTarget) {
+        return getSqlType(castTarget.getSqlType());
     }
 
     public static String getSqlType(CastTarget castTarget, SessionFactoryImplementor factory) {
         final String sqlType = getCastTypeName(castTarget, factory.getTypeConfiguration());
-        return getSqlType(castTarget, sqlType, factory.getJdbcServices().getDialect());
+        return getSqlType(sqlType);
     }
 
-    public static String getSqlType(CastTarget castTarget, String sqlType, Dialect dialect) {
+    public static String getSqlType(String sqlType) {
         if (sqlType != null) {
             int parenthesesIndex = sqlType.indexOf('(');
             final String baseName = parenthesesIndex == -1 ? sqlType : sqlType.substring(0, parenthesesIndex);
