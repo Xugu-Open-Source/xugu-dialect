@@ -3,6 +3,7 @@ package com.xugu.dialect;
 import com.xugu.dialect.identity.XuguIdentityColumnSupport;
 import com.xugu.dialect.pagination.XuguLimitHandler;
 import com.xugu.dialect.sequence.XuguSequenceSupport;
+import com.xugu.dialect.temptable.XuguLocalTemporaryTableStrategy;
 import org.hibernate.PessimisticLockException;
 import org.hibernate.Timeouts;
 import org.hibernate.boot.model.FunctionContributions;
@@ -12,6 +13,7 @@ import org.hibernate.dialect.function.CommonFunctionFactory;
 import org.hibernate.dialect.identity.IdentityColumnSupport;
 import org.hibernate.dialect.pagination.LimitHandler;
 import org.hibernate.dialect.sequence.SequenceSupport;
+import org.hibernate.dialect.temptable.TemporaryTableStrategy;
 import org.hibernate.engine.jdbc.env.spi.IdentifierCaseStrategy;
 import org.hibernate.engine.jdbc.env.spi.IdentifierHelper;
 import org.hibernate.engine.jdbc.env.spi.IdentifierHelperBuilder;
@@ -22,6 +24,7 @@ import org.hibernate.exception.spi.SQLExceptionConversionDelegate;
 import org.hibernate.exception.spi.ViolatedConstraintNameExtractor;
 import org.hibernate.query.sqm.function.SqmFunctionRegistry;
 import org.hibernate.query.sqm.mutation.spi.AfterUseAction;
+import org.hibernate.query.sqm.mutation.spi.BeforeUseAction;
 import org.hibernate.service.ServiceRegistry;
 import org.hibernate.sql.ast.SqlAstTranslator;
 import org.hibernate.sql.ast.SqlAstTranslatorFactory;
@@ -258,8 +261,18 @@ public class XuguDialect extends MySQLDialect {
         return "drop  table";
     }
 
+    @Override
+    public TemporaryTableStrategy getLocalTemporaryTableStrategy() {
+        return XuguLocalTemporaryTableStrategy.INSTANCE;
+    }
+
     public AfterUseAction getTemporaryTableAfterUseAction() {
         return AfterUseAction.CLEAN;
+    }
+
+    @Override
+    public BeforeUseAction getTemporaryTableBeforeUseAction() {
+        return BeforeUseAction.NONE;
     }
 
     @Override
