@@ -7,7 +7,7 @@
 package com.xugu.dialect;
 
 import org.hibernate.LockMode;
-import org.hibernate.dialect.MySQLSqlAstTranslator;
+import org.hibernate.dialect.sql.ast.MySQLSqlAstTranslator;
 import org.hibernate.engine.spi.SessionFactoryImplementor;
 import org.hibernate.query.IllegalQueryOperationException;
 import org.hibernate.sql.ast.Clause;
@@ -24,8 +24,9 @@ public class XuguSqlAstTranslator<T extends JdbcOperation> extends MySQLSqlAstTr
 
     private QueryPart deferredLimitQueryPart;
 
-    public XuguSqlAstTranslator(SessionFactoryImplementor sessionFactory, Statement statement) {
-        super(sessionFactory, statement);
+
+    public XuguSqlAstTranslator(SessionFactoryImplementor sessionFactory, Statement statement, XuguDialect dialect) {
+        super(sessionFactory, statement,dialect);
     }
 
     protected boolean shouldEmulateFetchClause(QueryPart queryPart) {
@@ -80,25 +81,12 @@ public class XuguSqlAstTranslator<T extends JdbcOperation> extends MySQLSqlAstTr
                 && LockMode.READ.lessThan(getLockOptions().getLockMode());
     }
 
-    @Override
-    public boolean supportsRowValueConstructorSyntaxInSet() {
-        return true;
-    }
-
-    @Override
-    public boolean supportsRowValueConstructorSyntaxInInList() {
-        return false;
-    }
 
     @Override
     protected boolean needsRecursiveKeywordInWithClause() {
         return false;
     }
 
-    @Override
-    protected boolean supportsDistinctFromPredicate() {
-        return false;
-    }
 
     @Override
     public XuguDialect getDialect() {
@@ -152,10 +140,6 @@ public class XuguSqlAstTranslator<T extends JdbcOperation> extends MySQLSqlAstTr
         }
     }
 
-    @Override
-    protected boolean supportsJoinsInDelete() {
-        return false;
-    }
 
     @Override
     protected void visitConflictClause(ConflictClause conflictClause) {

@@ -3,8 +3,8 @@ package com.xugu.dialect;
 import com.xugu.dialect.identity.XuguIdentityColumnSupport;
 import com.xugu.dialect.pagination.XuguLimitHandler;
 import com.xugu.dialect.sequence.XuguSequenceSupport;
-import org.hibernate.LockOptions;
 import org.hibernate.PessimisticLockException;
+import org.hibernate.Timeouts;
 import org.hibernate.boot.model.FunctionContributions;
 import org.hibernate.boot.model.TypeContributions;
 import org.hibernate.dialect.*;
@@ -21,7 +21,7 @@ import org.hibernate.exception.LockAcquisitionException;
 import org.hibernate.exception.spi.SQLExceptionConversionDelegate;
 import org.hibernate.exception.spi.ViolatedConstraintNameExtractor;
 import org.hibernate.query.sqm.function.SqmFunctionRegistry;
-import org.hibernate.query.sqm.mutation.internal.temptable.AfterUseAction;
+import org.hibernate.query.sqm.mutation.spi.AfterUseAction;
 import org.hibernate.service.ServiceRegistry;
 import org.hibernate.sql.ast.SqlAstTranslator;
 import org.hibernate.sql.ast.SqlAstTranslatorFactory;
@@ -52,6 +52,8 @@ import java.sql.Types;
 import static org.hibernate.type.SqlTypes.*;
 
 public class XuguDialect extends MySQLDialect {
+
+    public static final XuguDialect INSTANCE = new XuguDialect();
 
     @Override
     protected String columnType(int sqlTypeCode) {
@@ -201,7 +203,7 @@ public class XuguDialect extends MySQLDialect {
         return new StandardSqlAstTranslatorFactory() {
             @Override
             protected <T extends JdbcOperation> SqlAstTranslator<T> buildTranslator(SessionFactoryImplementor sessionFactory, Statement statement) {
-                return new XuguSqlAstTranslator<>(sessionFactory, statement);
+                return new XuguSqlAstTranslator<>(sessionFactory, statement,INSTANCE);
             }
         };
     }
@@ -374,16 +376,12 @@ public class XuguDialect extends MySQLDialect {
     }
 
     private String withTimeout(String lockString, int timeout) {
-        switch (timeout) {
-            case LockOptions.NO_WAIT:
-                return supportsNoWait() ? lockString + " nowait" : lockString;
-            case LockOptions.SKIP_LOCKED:
-                return supportsSkipLocked() ? lockString + " skip locked" : lockString;
-            case LockOptions.WAIT_FOREVER:
-                return lockString;
-            default:
-                return supportsWait() ? lockString + " wait " + getTimeoutInSeconds(timeout) : lockString;
-        }
+        return switch (timeout) {
+            case Timeouts.NO_WAIT_MILLI -> supportsNoWait() ? lockString + " nowait" : lockString;
+            case Timeouts.SKIP_LOCKED_MILLI -> supportsSkipLocked() ? lockString + " skip locked" : lockString;
+            case Timeouts.WAIT_FOREVER_MILLI -> lockString;
+            default -> supportsWait() ? lockString + " wait " + getTimeoutInSeconds( timeout ) : lockString;
+        };
     }
 
     @Override
