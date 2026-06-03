@@ -6,18 +6,18 @@
 
     <groupId>com.xugudb</groupId>
     <artifactId>xugu-dialect</artifactId>
-    <version>7.2.16</version>
+    <version>7.3.7</version>
 
     <properties>
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <hibernate.version>7.2.16.Final</hibernate.version>
+        <hibernate.version>7.3.7.Final</hibernate.version>
     </properties>
 
     <dependencies>
         <dependency>
-            <groupId>org.hibernate</groupId>
+            <groupId>org.hibernate.orm</groupId>
             <artifactId>hibernate-core</artifactId>
             <version>${hibernate.version}</version>
         </dependency>
