@@ -5,7 +5,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.sql.Connection;
+import java.sql.DriverManager;
+
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIf;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,6 +42,27 @@ class DemoPersonCrudIT {
 
 	@PersistenceContext
 	private EntityManager entityManager;
+
+	@BeforeAll
+	static void emitEngineConnectedMarker() throws Exception {
+		// Control-plane integration gate: stderr marker proves a real engine connection
+		// (surefire swallows stdout). Same env/defaults as application.yml.
+		String url = System.getenv( "XUGU_JDBC_URL" );
+		if ( url == null || url.isBlank() ) {
+			url = "jdbc:xugu://127.0.0.1:5138/SYSTEM?compatiblemode=NONE";
+		}
+		String user = System.getenv( "XUGU_USER" );
+		if ( user == null || user.isBlank() ) {
+			user = "SYSDBA";
+		}
+		String password = System.getenv( "XUGU_PASSWORD" );
+		if ( password == null || password.isBlank() ) {
+			password = "SYSDBA";
+		}
+		try ( Connection c = DriverManager.getConnection( url, user, password ) ) {
+			System.err.println( "XUGU_ENGINE_CONNECTED product=" + c.getMetaData().getDatabaseProductVersion() );
+		}
+	}
 
 	@AfterEach
 	void cleanupRows() {

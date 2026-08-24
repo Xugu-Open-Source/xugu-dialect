@@ -4,6 +4,8 @@ Hibernate **7.4.5** dialect for **XuguDB**, plus a Spring Boot demo and project 
 
 I-002 hotfix (same GAV **7.4.5.Final**): HQL/Criteria pagination emits `LIMIT … [OFFSET …]` (not ANSI FETCH); `hbm2ddl validate` reads sequences from `all_sequences`.
 
+> **版本线**：自 **7.4.6** 起为方言独立版本号（不再与 Hibernate 版本 1:1 对齐；当前 Hibernate 目标保持 7.4.5.Final，见 pom `hibernate.version`）。
+
 I-003 feature parity (same GAV **7.4.5.Final**): exception mapping, JSON aggregates / AggregateSupport, window + CTE, bulk mutation fallback, DDL details (IF NOT EXISTS, ALTER COLUMN, catalog, GUID). See [contracts/feature-matrix-i003-ruler-c.md](contracts/feature-matrix-i003-ruler-c.md).
 
 I-005 production regression baseline (same GAV **7.4.5.Final**): **94** 可实现 + **34** negative-only rows frozen with test entrypoints; demo smoke in baseline. SSOT: [contracts/production-regression-baseline.md](contracts/production-regression-baseline.md). Frozen IT gate: `XUGU_RUN_IT=true mvn -q test` (see [docs/user-guide/03-verify.md](docs/user-guide/03-verify.md)).
@@ -28,7 +30,7 @@ I-008 production quality gaps (same GAV **7.4.5.Final**): Q1–Q4 closed — hon
 
 | Module | Artifact | Notes |
 |---|---|---|
-| `dialect/` | `com.xugu:xugu-dialect:7.4.5.Final` | Dialect + SPI resolver |
+| `dialect/` | `com.xugu:xugu-dialect:7.4.6` | Dialect + SPI resolver |
 | `demo-spring-boot/` | demo app | Spring Boot 4.1.0; forces Hibernate 7.4.5.Final |
 
 ## Quick verify

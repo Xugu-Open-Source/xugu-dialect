@@ -28,7 +28,7 @@
 - 架构结构**对照** Hibernate 自带 MySQL / Oracle Dialect 的模块拆分方式（包分层、能力面组织）；**禁止**继承 `MySQLDialect` / `OracleDialect`。
 - SQL / 语法能力以 `E:\Work\docs\content` 为真相源；项目内文档描述如何使用本方言，**不改写**官方 content。
 - 技术基线：Hibernate **7.4.5.Final**，JDK **17**，JDBC 驱动仓库根 `xugu-jdbc-12.3.6.jar`。
-- Maven 制品：`com.xugu:xugu-dialect:7.4.5.Final`（版本号与所适配 Hibernate 对齐）。
+- Maven 制品：`com.xugu:xugu-dialect:7.4.6`（版本号与所适配 Hibernate 对齐）。
 - Java 包：`com.xugu.dialect`；主类：`com.xugu.dialect.XuguDialect`。
 - DialectResolver SPI **自动识别** XuguDB；同时支持显式 `hibernate.dialect=com.xugu.dialect.XuguDialect`。
 - 功能覆盖 **定义 A**：MySQL/Oracle Dialect **生产级能力面** ∩ 虚谷文档允许实现的能力；Plan 阶段产出可验收特性矩阵。
@@ -59,7 +59,7 @@
 | Hibernate | **7.4.5.Final** |
 | JDK | **17** |
 | JDBC | 仓库根 **`xugu-jdbc-12.3.6.jar`** |
-| Maven GAV | **`com.xugu:xugu-dialect:7.4.5.Final`** |
+| Maven GAV | **`com.xugu:xugu-dialect:7.4.6`** |
 | Package | **`com.xugu.dialect`** |
 | Main class | **`com.xugu.dialect.XuguDialect`** |
 | Auto-detect | DialectResolver SPI |
@@ -118,7 +118,7 @@
 
 ## 7. Success criteria
 
-- 制品 `com.xugu:xugu-dialect:7.4.5.Final` 可构建、可安装/本地消费。
+- 制品 `com.xugu:xugu-dialect:7.4.6` 可构建、可安装/本地消费。
 - `com.xugu.dialect.XuguDialect` 可通过显式配置与 DialectResolver SPI 自动识别接入。
 - 定义 A 特性矩阵中「文档允许」项均有实现与验收证据。
 - 真实 XuguDB 集成测试通过（连接参数可 env 覆盖；默认 NONE）。

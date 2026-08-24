@@ -1,7 +1,7 @@
 # demo-spring-boot — Consumer Contract
 
 > Module: `demo-spring-boot`  
-> GAV parent: `com.xugu:xugu-dialect-parent:7.4.5.Final`  
+> GAV parent: `com.xugu:xugu-dialect-parent:7.4.6`  
 > Spring Boot: **4.1.0** · Hibernate: **7.4.5.Final** (forced over Boot BOM 7.4.1)
 
 ## Purpose

@@ -7,7 +7,7 @@
   <parent>
     <groupId>com.xugu</groupId>
     <artifactId>xugu-dialect-parent</artifactId>
-    <version>7.4.5.Final</version>
+    <version>7.4.6</version>
   </parent>
 
   <artifactId>demo-spring-boot</artifactId>
